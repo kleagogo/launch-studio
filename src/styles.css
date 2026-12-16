@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #080c12;
+  --color-surface: #10161e;
+  --color-fg: #f4f6f8;
+  --color-muted: #9aa3b2;
+  --color-line: #243040;
+  --color-accent: #8cff2e;
+  --color-accent-ink: #081208;
+  --font-display: "Onest", "Avenir Next", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --animate-marquee: marquee var(--duration, 40s) linear infinite;
+  --animate-marquee-vertical: marquee-vertical var(--duration, 40s) linear infinite;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-100% - var(--gap))); }
+}
+
+@keyframes marquee-vertical {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(-100% - var(--gap))); }
+}
+
+@keyframes pitho-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html {
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-bg);
+    min-height: 100%;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+}
+
+.pitho-drift {
+  animation: pitho-drift 28s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pitho-drift {
+    animation: none;
+  }
+}
