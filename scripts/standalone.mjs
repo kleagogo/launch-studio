@@ -1,3 +1,7 @@
+import { webImport } from "./web-import.mjs";
+const web = process.argv.includes("--web");
+const assets =
+  "https://raw.githubusercontent.com/kleagogo/launch-studio/c1e7b4871954c774ea8620823664edae41968da9/public/studies/";
 // Bundle a self-contained HTML edition after npm run build. No credentials or live imports.
 import { build } from "vite";
 import {
@@ -7,7 +11,9 @@ import {
   mkdirSync,
 } from "node:fs";
 import { dirname, resolve } from "node:path";
-const out = resolve(process.argv[2] || "artifacts/Launch-Studio.html");
+const out = resolve(
+  web ? "docs/index.html" : process.argv[2] || "artifacts/Launch-Studio.html",
+);
 const folder = ".vercel/output/static/assets";
 const cssFile = readdirSync(folder).find((name) =>
   /^styles-.*\.css$/.test(name),
@@ -20,7 +26,12 @@ const css = read(folder + "/" + cssFile, "utf8").replace(
 );
 const works = JSON.parse(read("public/studies.json", "utf8"));
 const art = Object.fromEntries(
-  works.map((r) => [r.id, encode("studies/" + r.id + ".webp", "image/webp")]),
+  works.map((r) => [
+    r.id,
+    web
+      ? assets + r.id + ".webp"
+      : encode("studies/" + r.id + ".webp", "image/webp"),
+  ]),
 );
 for (const name of ["pitho-logo", "pitho-logo-reverse", "pitho-mark-reverse"])
   art[name] = encode("launch/brand/" + name + ".svg", "image/svg+xml");
@@ -36,6 +47,10 @@ const result = await build({
       enforce: "pre",
       transform(src, id) {
         if (id.endsWith("/src/routes/index.tsx")) {
+          if (web)
+            src = src
+              .replaceAll("localStorage.", "window.previewStorage.")
+              .replace(/ratings in this\s+browser/, "ratings this session");
           src = src
             .replace(
               /import .*createFileRoute.*\n|export const Route = .*\n/g,
@@ -43,7 +58,9 @@ const result = await build({
             )
             .replace(
               /<a href="\/pitho">[\s\S]*?<\/a>/,
-              "<span>Offline edition</span>",
+              web
+                ? "<span>Browser edition</span>"
+                : "<span>Offline edition</span>",
             )
             .replace(
               'fetch("/studies.json")',
@@ -60,6 +77,10 @@ const result = await build({
         }
         if (id.endsWith("/studio/engine.ts"))
           return src
+            .replace(
+              "im.src =",
+              web ? 'im.crossOrigin="anonymous";im.src =' : "im.src =",
+            )
             .replace('"/studies/" + ref.id + ".webp"', "window.art[ref.id]")
             .replace(
               /logo.src =[\s\S]*?";/,
@@ -78,7 +99,9 @@ const result = await build({
             )
             .replace(
               "Use a public URL, a repository, or your own notes.",
-              "Offline edition. Use saved Pitho sources or paste your notes.",
+              web
+                ? "Enter a public GitHub repo, use saved Pitho details, or paste your website copy."
+                : "Offline edition. Use saved Pitho sources or paste your notes.",
             );
       },
     },
@@ -93,7 +116,7 @@ const code = (Array.isArray(result) ? result[0] : result).output.find(
   (v) => v.type === "chunk",
 ).code;
 if (
-  code.includes("/studies/") ||
+  (!web && code.includes("/studies/")) ||
   code.includes("/campaign/eye.jpg") ||
   !code.includes("offlineScan")
 )
@@ -109,6 +132,7 @@ const offlineScan = async (_, options) => {
   return { ok: true, json: async () => window.snapshot };
 };
 const script =
+  (web ? "window.previewStorage={getItem:()=>null,setItem:()=>{}};" : "") +
   "window.snapshot=" +
   read("src/campaign/pitho.json", "utf8") +
   ";window.works=" +
@@ -116,7 +140,7 @@ const script =
   ";window.art=" +
   JSON.stringify(art) +
   ";window.offlineScan=" +
-  offlineScan.toString() +
+  (web ? webImport : offlineScan).toString() +
   ";" +
   code;
 mkdirSync(dirname(out), { recursive: true });
@@ -124,6 +148,21 @@ const html =
   '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; img-src data: blob:; font-src data:"><title>Launch Studio</title><style>' +
   css +
   '</style><div id="root"></div><script>' +
-  script.replaceAll("</script", "<\\/script") +
+  script
+    .replaceAll("<script", "\\x3cscript")
+    .replaceAll("</script", "<\\/script") +
   "</script>";
-writeFileSync(out, html);
+writeFileSync(
+  out,
+  web
+    ? html
+        .replace(
+          "connect-src 'none'; img-src data: blob:",
+          "connect-src https://api.github.com https://raw.githubusercontent.com; img-src data: blob: https://raw.githubusercontent.com",
+        )
+        .replace(
+          '<div id="root"></div>',
+          '<div id="root">Opening Launch Studio…</div>',
+        )
+    : html,
+);

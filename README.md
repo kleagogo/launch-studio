@@ -1,6 +1,12 @@
 # Launch Studio
 
-**Open without a portal account**
+[**Open Launch Studio in your browser**](https://htmlpreview.github.io/?https://raw.githubusercontent.com/kleagogo/launch-studio/feature/taste-studio/docs/index.html)
+
+The browser edition runs through GitHub HTML Preview. It loads the visual library from GitHub on demand, reads public GitHub repositories, and includes the Pitho example. Paste website copy for other brands. Ratings last for the current page session. Use public materials in this third-party preview.
+
+Generate the web entry with `node scripts/standalone.mjs --web` after `npm run build`. JavaScript dependencies are locked in the root and film package lockfiles. The reference importer uses Python packages pinned in `scripts/requirements.txt`. The app and film have separate package manifests.
+
+**Offline option**
 
 Download [Launch-Studio.html](./Launch-Studio.html) using GitHub’s download button and open the saved file in your browser. The file includes the interactive studio, Pitho examples, and all 1,000 studies. Use pasted notes for your own campaign. Live URL imports require the server.
 
