@@ -1,5 +1,9 @@
 # Launch Studio
 
+**Open without a portal account**
+
+Download [Launch-Studio.html](./Launch-Studio.html) using GitHub’s download button and open the saved file in your browser. The file includes the interactive studio, Pitho examples, and all 1,000 studies. Use pasted notes for your own campaign. Live URL imports require the server.
+
 Start a campaign at `/`. The Studio tab creates alternative 4:5 posters. Compare with the original ten Pitho posts at `/pitho`. The Pitho launch film is in `film/` and `public/launch/pitho-hub.mp4`.
 
 ## Campaigns
