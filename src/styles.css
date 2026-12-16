@@ -362,3 +362,229 @@
     transition: none;
   }
 }
+@font-face {
+  font-family: Onest;
+  src: url("/campaign/regular.woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url("/campaign/inter.woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+.studio .campaign {
+  font:
+    14px/1.5 Inter,
+    Arial,
+    sans-serif;
+}
+.campaign :is(.modebar, .campaignHead, .buttons, .change, .colors, .channels) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.campaign .modebar {
+  margin-bottom: 26px;
+  gap: 22px;
+}
+.campaign .modebar button,
+.campaign .channels button {
+  border-bottom: 2px solid transparent;
+  padding: 8px 0;
+  color: #706e69;
+}
+.campaign :is(.modebar, .channels) button[aria-pressed="true"] {
+  border-color: #f3421b;
+  color: #181917;
+}
+.campaign
+  :is(
+    .buttons button,
+    .buttons a,
+    .colors button,
+    .campaignHead > button,
+    .change button
+  ) {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 40px;
+  padding: 8px 13px;
+  color: #232321;
+}
+.campaign .buttons .primary,
+.campaign .primary {
+  background: #20211f;
+  color: white;
+  height: 44px;
+}
+.campaign .campaignHead,
+.campaign .change {
+  justify-content: space-between;
+}
+.campaign .campaignHead h1 {
+  font:
+    400 clamp(30px, 3.8vw, 60px)/1.07 Onest,
+    sans-serif;
+  letter-spacing: -0.05em;
+  margin: 8px 0 16px;
+}
+.campaign .campaignHead p {
+  color: #77746e;
+  font-size: 13px;
+}
+.studio .campaign details {
+  border: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+.studio .campaign summary {
+  font-size: 14px;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.studio .campaign :is(.editor, .importer, .evidence[open]) {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f1f0eb;
+  color: #232320;
+  margin-bottom: 20px;
+}
+.studio .campaign .importer summary {
+  font: 400 24px Onest;
+  letter-spacing: -0.04em;
+}
+.studio .campaign :is(.editor, .importer) label {
+  display: block;
+  color: #43443e;
+  font-size: 13px;
+}
+.campaign .fields,
+.campaign .outputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 12px 0;
+}
+.campaign .outputs {
+  grid-template-columns: 1.75fr 1fr;
+  gap: 40px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.campaign input:not([type="color"], [type="checkbox"]),
+.studio .campaign textarea,
+.campaign .fields select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  resize: vertical;
+  color: #21201e;
+  font:
+    400 15px/1.5 Inter,
+    Arial;
+}
+.campaign .buttons,
+.campaign .colors {
+  margin: 14px 0;
+}
+.campaign .colors i {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+.campaign .campaignGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  min-height: 200px;
+}
+.studio .campaignGrid a {
+  display: block;
+}
+.campaignGrid img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  border-radius: 6px;
+  box-shadow: 0 3px 8px #0001;
+}
+.campaignGrid span {
+  display: flex;
+  align-items: center;
+  padding: 11px 0;
+  color: #514f49;
+  font-size: 13px;
+}
+.campaignGrid svg {
+  margin-left: auto;
+}
+.studio .campaign .outputs textarea {
+  height: 252px;
+  margin: 14px 0;
+  padding: 16px;
+}
+.campaign .outputs h2 {
+  font: 400 24px Onest;
+  letter-spacing: -0.04em;
+}
+.studio .campaign aside p,
+.campaign .importer p {
+  margin: 12px 0;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.studio .campaign aside .warning,
+.studio .campaign [role="alert"] {
+  color: #a03913;
+}
+.campaign .outputs a {
+  font-size: 13px;
+}
+.studio .campaign button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.campaign .change a {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 740px) {
+  .studio header {
+    flex-direction: column;
+    height: auto;
+    gap: 12px;
+    padding: 16px 0;
+    margin-bottom: 10px;
+  }
+  .studio .campaign :is(.fields, .outputs) {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .studio .campaign .campaignGrid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+  }
+  .campaignGrid > div {
+    flex: 0 0 88%;
+    scroll-snap-align: start;
+  }
+  .studio .campaign :is(.editor, .importer, .evidence[open]) {
+    padding: 12px;
+  }
+  .studio .campaign :is(.modebar, .channels) {
+    font-size: 13px;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "status": "draft",
+  "brand": "Pitho",
+  "sources": {
+    "public": "https://pitho.io/",
+    "repo": "https://github.com/kleagogo/brandportal/tree/c6336785942670dd975ab31a212994d1559db6a6",
+    "guide": "brand.config.ts",
+    "implementation": "app/components/hub/AssetsSection.tsx",
+    "film": "public/brand/pitho-hero.mp4",
+    "filmSha256": "ce00c50ec9db8b26dbbfa9782736ed4305cbcdb66c42c13c0b691d6265fc3b1c"
+  },
+  "evidence": [
+    {"claim":"Each client hub has a shareable address.","source":"README.md, How it works"},
+    {"claim":"Make current switches the asset file to a retained version.","source":"AssetsSection.tsx, approve(label)"},
+    {"claim":"The brand pack reads asset.file.","source":"app/api/hubs/[slug]/pack/route.ts"},
+    {"claim":"The UI keeps three uploads for an asset.","source":"AssetsSection.tsx, KEEP_VERSIONS","conflict":"Public website advertises full history. Avoid unbounded retention claims."}
+  ],
+  "unknowns":["Deployment revision","Release date","Plan restrictions","Measured time savings"],
+  "brandRules": {
+    "identity":"Use the original SVG lockup. Preserve the focus mark and clear space.",
+    "headline":"Onest Regular, tracking -4%",
+    "body":"Inter",
+    "ground":"#080C12",
+    "accent":"#8CFF2E",
+    "accentRule":"At most one accent on dark ground. Never use as body text.",
+    "voice":"Short, precise, friendly. Write to one busy person. No em dashes.",
+    "interpretation":"An eye finds one clear signal among many files. Cosmic imagery supports scale and discovery.",
+    "exploration":"Orbit lines are an experiment. The eye, focus mark and deep field are sourced."
+  },
+  "campaign":{
+    "kind":"evergreen feature education",
+    "audience":"Agency designer handing off a revised identity",
+    "trigger":"The client has multiple logo exports and cannot identify the approved one.",
+    "feature":"Choose the current asset version",
+    "outcome":"The client can return to the same hub to get the approved file.",
+    "proof":"Show a switch between two retained versions, then download from the same client link.",
+    "cta":"Create your brand hub",
+    "linkedin":"A client asks which logo to send to the printer. You know the answer. The person opening last month’s ZIP doesn’t.\n\nIn Pitho, mark the approved logo as current. Your client can use the link you already sent.\n\nThe file changes. The link stays.\n\nhttps://pitho.io",
+    "x":"Three files called final. One goes to print.\n\nMark the approved logo as current in Pitho. Your client can get it from the same link.\n\nhttps://pitho.io",
+    "instagram":"Which logo should go to print? Mark the approved version in Pitho and give your client one place to find it. Save the link for the next revision.",
+    "changelog":{"status":"hold","reason":"Existing behavior alone does not establish a new release. Confirm the deployment and date before drafting a release announcement."},
+    "slides":["slide-1.png","slide-2.png","slide-3.png"],
+    "review":"Slide 2 is an illustration, not UI evidence. Replace with a verified demo capture before using it as a product tutorial."
+  }
+}

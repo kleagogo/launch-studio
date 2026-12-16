@@ -1,3 +1,4 @@
+import { Campaign } from "../campaign/Campaign";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -82,7 +83,7 @@ function Studio() {
     [brief, set] = useState(initial),
     [items, show] = useState<Concept[]>([]),
     [votes, save] = useState<Votes>({}),
-    [tab, go] = useState("Studio"),
+    [tab, go] = useState("Campaigns"),
     [busy, wait] = useState(true),
     [error, fail] = useState(""),
     [page, more] = useState(40);
@@ -168,7 +169,7 @@ function Studio() {
           Launch Studio
         </strong>
         <nav>
-          {["Studio", "Library"].map((t) => (
+          {["Campaigns", "Studio", "Library"].map((t) => (
             <button key={t} aria-pressed={tab === t} onClick={() => go(t)}>
               {t}
             </button>
@@ -179,7 +180,22 @@ function Studio() {
         </a>
       </header>
       {error && <p role="alert">{error}</p>}
-      {tab === "Studio" ? (
+      <div hidden={tab !== "Campaigns"}>
+        <Campaign
+          explore={(p) => {
+            const b = {
+              ...initial,
+              brand: p.brand || "Concept",
+              headline: p.hook || p.feature,
+              accent: p.accent,
+              lock: p.brand.toLowerCase() === "pitho",
+            };
+            choose(b);
+            if (refs.length) void run(b, refs, votes);
+          }}
+        />
+      </div>
+      {tab === "Campaigns" ? null : tab === "Studio" ? (
         <>
           <form
             onSubmit={(e) => {

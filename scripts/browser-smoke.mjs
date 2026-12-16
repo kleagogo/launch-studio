@@ -110,6 +110,7 @@ try {
     const resp = await page.goto(url, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     const status = resp?.status() ?? 0;
     await page.waitForTimeout(1000);
+    if (await page.locator(".campaignGrid").count()) await page.locator(".campaignGrid img").nth(2).waitFor({timeout:10000});
     if (await page.locator(".posters").count()) await page.locator(".posters img").first().waitFor({ timeout: 10000 });
 
     const title = await page.title();

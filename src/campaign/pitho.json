@@ -1,0 +1,86 @@
+{
+  "site": {
+    "name": "Pitho",
+    "description": "Pitho gives every client their own brand hub. Logos, colors, fonts and guidelines in one link your team and your client can both use. Ready in ten minutes.",
+    "copy": [
+      "Bring every brand into focus.",
+      "For agencies that need to organise, store, and share every client asset from one clear home",
+      "Create your brand hub",
+      "Scroll to discover",
+      "Your brand shouldn’t live in pieces.",
+      "When the story is scattered, even great work becomes hard to find. Pitho gathers the essential pieces in one place.",
+      "0 guesswork",
+      "Every logo, color, type, and file belongs to a clear system, not an endless search.",
+      "1 version",
+      "The people trusted to use a brand should feel certain from the first click. That certainty is the work.",
+      "How it works",
+      "From messy folder to client ready in ten minutes.",
+      "Drop the mess in",
+      "Drag a folder or a zip straight from your desktop. Pitho sorts it into sections, then names and tags every file it finds",
+      "Mark the one that is approved",
+      "Every asset keeps its full history. Flag the current version and that is what everybody downloads.",
+      "Send one link, whitelabeled",
+      "Your client opens a hub inNo account to make, no zip to unpack, no email asking which file is the real one.",
+      "The Pitho toolkit",
+      "The details that make a brand usable.",
+      "Pitho keeps the brand clear long after the presentation ends.",
+      "Find the right asset by meaning, not only by the folder it happens to be in.",
+      "Pitho gives incoming assets clear names and useful tags, so order arrives with the work.",
+      "Share a selected view of the brand without opening the whole archive.",
+      "Keep the why beside the file: usage notes, context, and the details people need.",
+      "See what changed, return to what worked, and know which version is ready to use.",
+      "Give every client a polished home for their brand—clear enough to use without a guided tour.",
+      "A better kind of order",
+      "The difference is more than storage.",
+      "The old way",
+      "Folders that keep multiplying",
+      "Files without enough context",
+      "Handovers buried in the thread",
+      "Approval that’s hard to trace",
+      "Guidelines that quietly date"
+    ],
+    "colors": [],
+    "video": true
+  },
+  "repo": {
+    "slug": "kleagogo/brandportal",
+    "sha": "c6336785942670dd975ab31a212994d1559db6a6",
+    "summary": "A living brand hub: one clean home per client for every logo, color, font and file — editable in place and shareable as a single link. Built for agencies handing brands off to clients, and for startups keeping their brand in one place.",
+    "guide": {
+      "name": "Pitho",
+      "tagline": "One clean brand hub for every client.",
+      "colors": [
+        "#080C12",
+        "#FFFFFF",
+        "#8CFF2E",
+        "#0D0D0D",
+        "#0E131D",
+        "#0F1520"
+      ],
+      "voice": "Short, precise, friendly. Write to one person who is busy.  Say what a thing does, not what it enables. \"One link per client\" beats \"a unified brand experience platform\".  No em dashes in the product. A period, a comma, a colon, or a middot for metadata like PNG · V2.  Never claim a feature exists before it does."
+    },
+    "changes": [
+      {
+        "sha": "c6336785942670dd975ab31a212994d1559db6a6",
+        "title": "Give the build guide a short address"
+      },
+      {
+        "sha": "21490123727c978ad375b84f1e879ee0f691ab29",
+        "title": "Let a link name the section it means"
+      },
+      {
+        "sha": "82254d635b0ce1e660f5c4c540eb27ed5857b3a2",
+        "title": "Put the build guide in the demo, with a cover"
+      },
+      {
+        "sha": "36b82429e990c5b46fbb49fa46bfccda98f3a8a6",
+        "title": "Add the lessons that cost the most to learn"
+      },
+      {
+        "sha": "abfcfb482dc6e0e1da40e3f67b70514a1744762e",
+        "title": "Write down how this gets built"
+      }
+    ]
+  },
+  "errors": []
+}

@@ -1,6 +1,24 @@
 # Launch Studio
 
-Create 4:5 social posters at `/`. Compare with the original ten Pitho posts at `/pitho`. The Pitho launch film is in `film/` and `public/launch/pitho-hub.mp4`.
+Start a campaign at `/`. The Studio tab creates alternative 4:5 posters. Compare with the original ten Pitho posts at `/pitho`. The Pitho launch film is in `film/` and `public/launch/pitho-hub.mp4`.
+
+## Campaigns
+
+- **New idea** starts with a sentence or labeled notes. Review the inferred audience, feature, problem, outcome, and CTA. Concept posts invite feedback and cannot generate a release announcement.
+- **Existing brand** accepts a public HTTPS page, a public GitHub repository, pasted copy, or a combination. Review the evidence and choose a customer-facing change. Only mark a change live after checking availability. The Changelog draft requires explicit confirmation. The app does not publish to any social account.
+- **Pitho example** includes approved versions and direct links to a hub section. Select Direct section links and follow the destination to [verify the result](https://app.pitho.io/demo?section=logo). The version stack is an illustration. The section view is a screenshot of the demo. The [eye film](https://pitho.io/) still, original SVG and [brand guide](https://github.com/kleagogo/brandportal/blob/c6336785942670dd975ab31a212994d1559db6a6/brand.config.ts) informed the visual treatment. The initial campaign study is in research/pitho.
+
+Select the draft channel to edit it. Export drafts downloads the brief, sources and copy as JSON. Each slide downloads separately. Regenerating or switching starting points replaces unsaved changes. Uploaded images remain in memory. The campaign editor does not learn from the Studio tab's ratings.
+
+### Source limits
+
+The server reads public HTML, up to five GitHub commit titles, README.md and brand.config.ts at the latest retrieved revision. It uses no private repo credentials. It does not execute brand code, run a JS browser, analyze arbitrary films, or establish deployment status. Only site and repo URLs go to the server. Avoid putting secrets in URLs. Use pasted notes for private sources. Source extraction and copy drafting use rules and templates. Pitho has additional hand-authored campaign material. Other brands can supply their own logo, visual, colors and voice. Review suggested claims and channel lengths. The character counter is approximate for X.
+
+The source reader is intended for a private workspace. Before offering a shared service, enforce authenticated quotas and outbound network restrictions at the hosting layer, including the proxy. The reviewed implementation of [asset versions](https://github.com/kleagogo/brandportal/blob/c6336785942670dd975ab31a212994d1559db6a6/app/components/hub/AssetsSection.tsx) keeps three uploads. Avoid generic claims of unlimited history.
+
+### Offline edition and tests
+
+After building, `node scripts/standalone.mjs` bundles the client, the Pitho example and 1,000 studies into artifacts/Launch-Studio.html. The single file supports pasted notes and saved Pitho sources. Live imports require the hosted version. Run `node --test scripts/campaign.test.mjs scripts/studio.test.mjs` for focused checks.
 
 ## Studio
 

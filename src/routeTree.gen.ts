@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PithoRouteImport } from './routes/pitho'
+import { Route as ApiBriefRouteImport } from './routes/api/brief'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const PithoRoute = PithoRouteImport.update({
   path: '/pitho',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBriefRoute = ApiBriefRouteImport.update({
+  id: '/api/brief',
+  path: '/api/brief',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/pitho': typeof PithoRoute
+  '/api/brief': typeof ApiBriefRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/pitho': typeof PithoRoute
+  '/api/brief': typeof ApiBriefRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/pitho': typeof PithoRoute
+  '/api/brief': typeof ApiBriefRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/pitho'
+  fullPaths: '/' | '/pitho' | '/api/brief'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/pitho'
-  id: '__root__' | '/' | '/pitho'
+  to: '/' | '/pitho' | '/api/brief'
+  id: '__root__' | '/' | '/pitho' | '/api/brief'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   PithoRoute: typeof PithoRoute
+  ApiBriefRoute: typeof ApiBriefRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PithoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/brief': {
+      id: '/api/brief'
+      path: '/api/brief'
+      fullPath: '/api/brief'
+      preLoaderRoute: typeof ApiBriefRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   PithoRoute: PithoRoute,
+  ApiBriefRoute: ApiBriefRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
