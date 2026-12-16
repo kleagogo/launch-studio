@@ -3,7 +3,7 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 
-const APP_NAME = "Pitho";
+const APP_NAME = "Launch Studio";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -14,7 +14,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "One clear home for every client brand. Logos, colors, type, and files.",
+          "Explore visual references and create launch posters.",
       },
       { name: "theme-color", content: "#080C12" },
     ],

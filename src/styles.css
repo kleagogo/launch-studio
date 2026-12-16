@@ -11,22 +11,35 @@
   --font-display: "Onest", "Avenir Next", system-ui, sans-serif;
   --font-sans: "Inter", system-ui, sans-serif;
   --animate-marquee: marquee var(--duration, 40s) linear infinite;
-  --animate-marquee-vertical: marquee-vertical var(--duration, 40s) linear infinite;
+  --animate-marquee-vertical: marquee-vertical var(--duration, 40s) linear
+    infinite;
 }
 
 @keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(calc(-100% - var(--gap))); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+  }
 }
 
 @keyframes marquee-vertical {
-  from { transform: translateY(0); }
-  to { transform: translateY(calc(-100% - var(--gap))); }
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-100% - var(--gap)));
+  }
 }
 
 @keyframes pitho-drift {
-  from { transform: scale(1); }
-  to { transform: scale(1.06); }
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
 }
 
 @layer base {
@@ -59,5 +72,293 @@
 @media (prefers-reduced-motion: reduce) {
   .pitho-drift {
     animation: none;
+  }
+}
+.studio {
+  --line: #d8d6ce;
+  min-height: 100vh;
+  background: #f8f7f3;
+  color: #201f1d;
+  padding: 0 max(5%, (100vw - 1400px)/2) 80px;
+  font:
+    15px/1.35 Arial,
+    sans-serif;
+}
+.studio
+  :is(
+    header,
+    nav,
+    strong,
+    a,
+    button,
+    .tools,
+    .heading,
+    .line,
+    .rate,
+    .filters label,
+    .accent
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studio header,
+.studio .heading,
+.studio .line {
+  justify-content: space-between;
+}
+.studio header {
+  height: 80px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 34px;
+}
+.studio header strong {
+  font-size: 22px;
+  letter-spacing: -1px;
+}
+.studio header strong svg {
+  color: #f3421b;
+}
+.studio header a,
+.studio .sub,
+.studio .heading span,
+.studio p,
+.studio details {
+  font-size: 13px;
+  color: #66645e;
+}
+.studio nav {
+  background: #eae9e3;
+  padding: 4px;
+  border-radius: 30px;
+}
+.studio nav button {
+  border-radius: 24px;
+  padding: 7px 20px;
+  font-size: 14px;
+}
+.studio nav button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 3px #0001;
+}
+.studio .brief {
+  display: grid;
+  grid-template-columns: 1fr 3fr auto;
+  gap: 14px;
+  align-items: end;
+}
+.studio .brief label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.studio .brief input,
+.studio .primary {
+  height: 54px;
+  padding: 0 17px;
+  border-radius: 9px;
+}
+.studio .brief input {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-size: 18px;
+  font-weight: 400;
+}
+.studio .primary {
+  background: #22221f;
+  color: white;
+  justify-content: center;
+  padding: 0 24px;
+}
+.studio .tools {
+  margin: 16px 0;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.studio :is(select, .tools button, .tools label, .rate button, .line button) {
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 7px 11px;
+  background: #fff;
+  max-width: 100%;
+  min-height: 36px;
+}
+.studio button {
+  transition:
+    transform 0.13s,
+    background 0.13s;
+}
+.studio button:active {
+  transform: scale(0.97);
+}
+.studio button:hover {
+  background: #e5e3db;
+}
+.studio .primary:hover,
+.studio .rate button[aria-pressed="true"] {
+  background: #272722;
+  color: white;
+}
+.studio input[type="color"] {
+  height: 19px;
+  width: 22px;
+}
+.studio .heading {
+  margin: 40px 0 17px;
+  flex-wrap: wrap;
+}
+.studio h1 {
+  font-size: 32px;
+  letter-spacing: -1.3px;
+  font-weight: 500;
+}
+.studio section {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px 22px;
+}
+.studio .print {
+  aspect-ratio: 4/5;
+  box-shadow:
+    0 2px 6px #30261412,
+    0 0 0 1px #0001;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.studio .print img {
+  width: 100%;
+  height: auto;
+}
+.studio .line {
+  margin: 12px 0 0;
+  font-size: 18px;
+  letter-spacing: -0.4px;
+}
+.studio .rate {
+  margin: 13px 0;
+}
+.studio .rate select {
+  flex: 1;
+}
+.studio .rate button,
+.studio .line button {
+  justify-content: center;
+  width: 42px;
+}
+.studio details {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.studio summary {
+  cursor: pointer;
+}
+.studio details :is(p, a, button) {
+  margin-top: 10px;
+}
+.studio a:hover,
+.studio summary:hover {
+  text-decoration: underline;
+}
+.studio .works {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 28px 0;
+}
+.studio .work {
+  width: 100%;
+  position: relative;
+  background: #eae8df;
+}
+.studio .work img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.studio .work span {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  background: white;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+.studio .swatches {
+  display: flex;
+  margin: 8px 0 12px;
+}
+.studio i {
+  height: 9px;
+  flex: 1;
+}
+.studio .works p {
+  margin: 5px 0;
+}
+.studio .filters label,
+.studio .filters input {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 850px) {
+  .studio section,
+  .studio .works {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studio header > a {
+    display: none !important;
+  }
+  .studio .brief {
+    grid-template-columns: 1fr 2fr;
+  }
+  .studio .primary {
+    grid-column: 1/-1;
+  }
+  .studio .filters label {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 580px) {
+  .studio header strong {
+    font-size: 17px;
+  }
+  .studio nav button {
+    padding: 7px 10px;
+  }
+  .studio header {
+    height: 66px;
+    margin-bottom: 20px;
+  }
+  .studio .brief,
+  .studio section {
+    grid-template-columns: 1fr;
+  }
+  .studio .brief input {
+    height: 44px;
+    font-size: 16px;
+  }
+  .studio .heading {
+    margin-top: 22px;
+  }
+  .studio .tools {
+    font-size: 13px;
+  }
+  .studio .tools select {
+    width: 48%;
+  }
+  .studio .works {
+    gap: 20px 10px;
+  }
+  .studio .works article {
+    overflow-wrap: anywhere;
+  }
+  .studio .rate button {
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio button {
+    transition: none;
   }
 }
