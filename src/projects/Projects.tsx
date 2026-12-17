@@ -1,3 +1,6 @@
+import { strategize, territories } from "./strategy";
+import { Review } from "./Review";
+import ten from "./ten.json";
 import { useEffect, useRef, useState } from "react";
 import {
   compose,
@@ -39,6 +42,23 @@ const example: Project = {
     (s) => "/project/" + s + ".png",
   ),
 };
+const sample = strategize({
+  ...versions,
+  ...defaults,
+  brand: ten.name,
+  url: "https://10x.ing/",
+  scene: "original",
+  hook: ten.copy[0],
+  feature: ten.description,
+  ground: "#ffffff",
+  accent: "#a64826",
+  problem: "",
+  result: "",
+  audience: "",
+  evidence: "https://10x.ing/",
+  next: "See pricing",
+  notes: "Saved homepage reading · 10x.ing\n" + ten.copy.join("\n"),
+});
 function Tile({
   p,
   i,
@@ -163,7 +183,11 @@ function Import({ add }: { add: (p: Project) => void }) {
         const response = await scan("/api/brief", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ site, repo }),
+          body: JSON.stringify({
+            site,
+            repo,
+            reader: field("reader") === "on",
+          }),
         });
         if (!response.ok) throw Error();
         data = (await response.json()) as Sources;
@@ -199,6 +223,12 @@ function Import({ add }: { add: (p: Project) => void }) {
       }
       const plan = infer(text, field("kind") as Plan["kind"], data, site);
       const copy = data?.site?.copy || [];
+      if (!text && data?.site) {
+        plan.feature = data.site.description || copy[1] || plan.feature;
+        plan.hook = copy[0] || plan.hook;
+        if (data.site.colors[0]?.toLowerCase() === "#ffffff")
+          plan.ground = "#ffffff";
+      }
       const repoName = data?.repo?.slug.split("/")[1];
       const title = copy
         .find(
@@ -207,7 +237,7 @@ function Import({ add }: { add: (p: Project) => void }) {
             s.toLowerCase().startsWith(repoName.toLowerCase() + " "),
         )
         ?.split(" ")[0];
-      if (!text && copy.length) {
+      if (!text && copy.length && !/10x\.ing/i.test(site)) {
         plan.result ||=
           copy.find(
             (s) =>
@@ -226,12 +256,15 @@ function Import({ add }: { add: (p: Project) => void }) {
       if (!plan.hook) plan.hook = plan.feature || brand;
       if (!plan.url && data?.repo)
         plan.url = "https://github.com/" + data.repo.slug;
-      add({
+      const item = strategize({
         ...plan,
         ...defaults,
+        images: data?.site?.images || [],
         brand,
         notes: [
           ...(data?.errors || []),
+          data?.site?.fonts?.join(", "),
+          ...copy.slice(0, 5),
           data?.site?.description,
           data?.repo?.summary,
           ...(data?.repo?.changes.map((c) => c.title) || []),
@@ -240,6 +273,15 @@ function Import({ add }: { add: (p: Project) => void }) {
           .filter(Boolean)
           .join("\n"),
       });
+      const proposed = territories(item)[0];
+      if (
+        field("identity") === "new" ||
+        (!data?.site?.colors.length && !data?.repo?.guide.colors.length)
+      ) {
+        item.ground = proposed.ground;
+        item.accent = proposed.accent;
+      }
+      add(item);
     } catch {
       set("Could not read the source. Try pasted copy or saved HTML.");
     }
@@ -253,11 +295,27 @@ function Import({ add }: { add: (p: Project) => void }) {
     >
       <h1>Bring in a product</h1>
       <p>
-        Use any one source or combine them. The browser edition accepts public
-        GitHub repos, saved HTML and pasted copy. Live website reading runs on
-        the local server.
+        Start with a public URL, GitHub repo, saved HTML or an idea. Check the
+        suggested claims before posting.
       </p>
       <div className="fields">
+        <label>
+          Brand approach
+          <select name="identity">
+            <option value="keep">Preserve existing cues when available</option>
+            <option value="new">Develop a new identity</option>
+          </select>
+        </label>
+        {typeof window !== "undefined" && (window as any).offlineScan && (
+          <label>
+            Website access{" "}
+            <span>
+              <input type="checkbox" name="reader" defaultChecked /> Use Jina
+              Reader for public URLs. Only the URL is shared. Pitho and 10X.ing
+              use saved pages.
+            </span>
+          </label>
+        )}
         <label>
           Project name
           <input name="name" placeholder="Optional" />
@@ -296,7 +354,7 @@ function Import({ add }: { add: (p: Project) => void }) {
   );
 }
 export default function Projects({ active }: { active: boolean }) {
-  const [all, save] = useState([example]),
+  const [all, save] = useState([sample, example]),
     [id, select] = useState(0),
     [f, format] = useState(0),
     [open, show] = useState(false),
@@ -306,7 +364,58 @@ export default function Projects({ active }: { active: boolean }) {
       vote(JSON.parse(localStorage.getItem("ls-layout-v1") || "{}"));
     } catch {}
   }, []);
+  const [storage, status] = useState("Projects stay in this tab until reload.");
+  const [loaded, ready] = useState(false);
+  useEffect(() => {
+    if ((window as any).offlineScan) return;
+    try {
+      const saved = localStorage.getItem("launch-projects-v2");
+      if (saved) {
+        const v = JSON.parse(saved);
+        save(v.all);
+        select(v.id);
+      }
+      ready(true);
+    } catch {}
+  }, []);
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      localStorage.setItem("launch-projects-v2", JSON.stringify({ all, id }));
+      status("Saved in this browser.");
+    } catch {
+      status("Browser storage full. Changes stay in this tab.");
+    }
+  }, [all, id, loaded]);
   const p = all[id];
+  const variant = (j: number) =>
+    j === p.route ? p.angle : j === p.angle ? p.route : j;
+  const [assetIssue, assetError] = useState("");
+  async function importAsset(url: string, logo: boolean) {
+    try {
+      const response = await fetch(url, {
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!response.ok) throw Error();
+      const b = await response.blob();
+      if (!/^image\/(jpeg|png|webp|avif|gif)$/.test(b.type) || b.size > 3500000)
+        throw Error();
+      const encoded = await read(new File([b], "image", { type: b.type }));
+      patch(
+        logo
+          ? { logo: encoded }
+          : { screens: [...p.screens.slice(0, 2), encoded] },
+      );
+      assetError("");
+    } catch {
+      assetError(
+        "This host blocks image reuse or the file is too large. Choose a local image instead.",
+      );
+    }
+  }
+
   function patch(values: Partial<Project>) {
     save((old) => old.map((v, k) => (k === id ? { ...v, ...values } : v)));
   }
@@ -319,7 +428,12 @@ export default function Projects({ active }: { active: boolean }) {
           Number(!item.screens.length) * (b - a),
       );
   function rate(n: number) {
-    const next = { ...votes, [p.route]: (votes[p.route] || 0) + n };
+    const key = "angle" + p.angle;
+    const next = {
+      ...votes,
+      [key]: (votes[key] || 0) + n,
+      [p.route]: (votes[p.route] || 0) + n,
+    };
     vote(next);
     try {
       localStorage.setItem("ls-layout-v1", JSON.stringify(next));
@@ -367,19 +481,43 @@ export default function Projects({ active }: { active: boolean }) {
         <button className="hot" onClick={() => show(!open)}>
           {open ? "Cancel" : "+ Import project"}
         </button>
-        <p>Projects stay in this tab until reload.</p>
+        <p>{storage}</p>
       </div>
       {open ? (
         <Import add={add} />
       ) : (
         <div key={id}>
-          <details open={id > 0}>
+          <div className="identity">
+            <small>
+              {p.kind === "idea" ? "EARLY IDEA" : "PRODUCT BRIEF"} · {p.brand}
+            </small>
+            <h1>{p.feature}</h1>
+            <p>{p.audience}</p>
+          </div>
+          <details>
             <summary>Brand & product brief · {p.brand}</summary>
             <p>
               Check inferred copy and suggested claims. Use only assets you can
               publish.
             </p>
             {p.notes && <pre>{p.notes}</pre>}
+            {!!p.images?.length && (
+              <details>
+                <summary>Images found on the website</summary>
+                {p.images.map((url) => (
+                  <div key={url} className="bar">
+                    <span>{url.slice(-55)}</span>
+                    <button onClick={() => importAsset(url, false)}>
+                      Use as screen
+                    </button>
+                    <button onClick={() => importAsset(url, true)}>
+                      Use as logo
+                    </button>
+                  </div>
+                ))}
+                <p>{assetIssue}</p>
+              </details>
+            )}
             <div className="fields">
               {(
                 [
@@ -432,6 +570,34 @@ export default function Projects({ active }: { active: boolean }) {
               ))}
             </div>
           </details>
+          <details open={id > 1}>
+            <summary>Explore three brand identities</summary>
+            <div className="grid3">
+              {territories(p).map((v, k) => (
+                <article key={v.name}>
+                  <button
+                    className="swatch"
+                    style={{ background: v.ground, color: v.accent }}
+                    onClick={() =>
+                      patch({
+                        ground: v.ground,
+                        accent: v.accent,
+                        tone: v.tone,
+                        typeface: ["Onest", "Georgia", "monospace"][k],
+                        route: k,
+                      })
+                    }
+                  >
+                    {p.brand}
+                  </button>
+                  <b>
+                    {v.name} · {v.tone}
+                  </b>
+                  <p>{v.why}</p>
+                </article>
+              ))}
+            </div>
+          </details>
           <div className="bar title">
             <h1>Campaign direction</h1>
             <select
@@ -471,10 +637,21 @@ export default function Projects({ active }: { active: boolean }) {
             {routes.map((s, j) => (
               <div key={s} className={p.route === j ? "picked" : ""}>
                 <Tile
-                  p={{ ...p, route: j }}
+                  p={{
+                    ...p,
+                    route: j,
+                    angle: variant(j),
+                    headlines: j === p.route ? p.headlines : [],
+                  }}
                   i={0}
                   f={1}
-                  choose={() => patch({ route: j })}
+                  choose={() =>
+                    patch({
+                      route: j,
+                      angle: variant(j),
+                      headlines: j === p.route ? p.headlines : [],
+                    })
+                  }
                 />
               </div>
             ))}
@@ -506,6 +683,88 @@ export default function Projects({ active }: { active: boolean }) {
             }{" "}
             Pattern reference · {patterns[technique(p, 0)][0]}
           </details>
+          <details>
+            <summary>Edit artwork & record feedback</summary>
+            <div className="fields">
+              {[0, 1, 2].map((j) => (
+                <label key={j}>
+                  Headline {j + 1}
+                  <input
+                    placeholder={line(p, j)}
+                    value={p.headlines?.[j] || ""}
+                    onChange={(e) => {
+                      const headlines = [...(p.headlines || [])];
+                      headlines[j] = e.target.value;
+                      patch({ headlines });
+                    }}
+                  />
+                </label>
+              ))}
+              <label>
+                Typeface
+                <select
+                  value={p.typeface || "Onest"}
+                  onChange={(e) => patch({ typeface: e.target.value })}
+                >
+                  {["Onest", "Georgia", "monospace", "Arial"].map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Headline size
+                <input
+                  type="range"
+                  min=".65"
+                  step=".05"
+                  max="1.25"
+                  value={p.scale || 1}
+                  onChange={(e) => patch({ scale: +e.target.value })}
+                />
+              </label>
+              <label>
+                Vertical position
+                <input
+                  type="range"
+                  min="-2"
+                  max="2"
+                  step=".25"
+                  value={p.offset || 0}
+                  onChange={(e) => patch({ offset: +e.target.value })}
+                />
+              </label>
+              <label>
+                What worked or needs changing?
+                <textarea
+                  value={p.feedback || ""}
+                  onChange={(e) => patch({ feedback: e.target.value })}
+                />
+              </label>
+              <label>
+                Test notes · select to share in chat
+                <textarea
+                  readOnly
+                  onFocus={(e) => e.target.select()}
+                  value={[
+                    p.brand,
+                    p.url,
+                    p.feature,
+                    routes[p.route],
+                    line(p, 0),
+                    p.feedback,
+                  ].join("\n")}
+                />
+              </label>
+            </div>
+            <button
+              onClick={() =>
+                patch({ offset: 0, scale: 1, headlines: [], typeface: "Onest" })
+              }
+            >
+              Reset artwork edits
+            </button>
+          </details>
+          <Review p={p} apply={patch} votes={votes} />
           <div className="bar title">
             <h1>Launch assets</h1>
             {formats.map((s, j) => (

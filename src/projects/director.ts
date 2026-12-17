@@ -1,3 +1,4 @@
+import { pitches } from "./strategy";
 import { Vector3 } from "three";
 import { gsap } from "gsap";
 import type { Plan } from "../campaign/brief";
@@ -11,11 +12,18 @@ export type Project = Plan & {
   route: number;
   angle: number;
   notes: string;
+  typeface?: string;
+  scale?: number;
+  offset?: number;
+  headlines?: string[];
+  images?: string[];
+  feedback?: string;
 };
 export const modes = ["Faithful", "Elevated", "Exploratory", "Experimental"];
 export const routes = ["Close study", "Sequence", "Field notes"];
 export const formats = ["Instagram", "X", "LinkedIn", "Product Hunt"];
 export function concepts(p: Project) {
+  if (!p.eye) return pitches(p);
   const { problem, hook, feature, result, brand, audience, next } = p;
   return [
     hook,
@@ -24,13 +32,14 @@ export function concepts(p: Project) {
     feature,
     audience && "For " + audience,
     p.metric || brand + " in detail",
-    p.eye ? "Which final is final?" : "Inside " + brand,
-    p.eye ? "One logo. Three “finals.”" : "Why we built " + brand,
-    p.eye ? "Still sending attachments?" : "Meet " + brand,
+    "Which final is final?",
+    "One logo. Three “finals.”",
+    "Still sending attachments?",
     next + " " + brand,
   ].map((s, i) => s || (i === 2 ? next : brand));
 }
 export function line(p: Project, i: number) {
+  if (p.headlines?.[i]) return p.headlines[i];
   const a = concepts(p);
   if (!i) return a[p.angle];
   const list = p.eye
@@ -40,13 +49,7 @@ export function line(p: Project, i: number) {
         "The file changes. The link stays.",
         "Send the hub. Skip the ZIP.",
       ]
-    : [
-        p.feature,
-        p.result,
-        p.problem,
-        p.next + " " + p.brand,
-        "Inside " + p.brand,
-      ];
+    : [...a.slice(1, 4), p.feature, p.result, p.problem];
   return (
     [...new Set(list.filter((v) => v && v !== a[p.angle]))][i - 1] || p.brand
   );
@@ -68,7 +71,9 @@ export function review(p: Project, i: number) {
     [
       title.length > 65 ? "Clarity · shorten the headline" : "",
       !p.result ? "Value · add the outcome" : "",
-      !p.logo && !p.screens.length ? "Brand · add a logo or product view" : "",
+      !p.logo && !p.screens.length
+        ? "Illustration · verify the visual metaphor"
+        : "",
       title === p.brand || title.startsWith("Meet ")
         ? "Originality · lead with a specific detail"
         : "",
@@ -153,7 +158,7 @@ export function frame(
   ) {
     let rows: string[] = [];
     do {
-      c.font = "400 " + size + "px Onest, sans-serif";
+      c.font = "400 " + size + "px " + (p.typeface || "Onest, sans-serif");
       c.letterSpacing = -size * 0.042 + "px";
       rows = [""];
       for (const word of s.split(/\s+/)) {
@@ -171,6 +176,20 @@ export function frame(
     } while (size > 8);
     c.fillStyle = color;
     c.textBaseline = "top";
+    // Move a word from the previous line when a very short last line is stranded.
+    if (rows.length > 1) {
+      const last = rows.length - 1,
+        prev = rows[last - 1].split(" ");
+      const pair = prev.at(-1) + " " + rows[last];
+      if (
+        prev.length >= 3 &&
+        c.measureText(rows[last]).width < b * 0.35 &&
+        c.measureText(pair).width < b
+      ) {
+        rows[last] = pair;
+        rows[last - 1] = prev.slice(0, -1).join(" ");
+      }
+    }
     rows.forEach((v, k) => c.fillText(v, x, y + k * size, b));
   }
   function photo(
@@ -336,12 +355,20 @@ export function frame(
       w * 0.024,
       ink,
     );
-    type(p.result || p.feature, pad, h * 0.61, w * 0.29, h * 0.26, w * 0.032);
+    type(
+      [p.result, p.feature, p.problem, p.next].find((v) => v && v !== title) ||
+        p.brand,
+      pad,
+      h * 0.61,
+      w * 0.29,
+      h * 0.26,
+      w * 0.032,
+    );
   }
   const tx = pad,
     ty = split ? h * 0.265 : h * (wide ? 0.16 : 0.123);
   c.save();
-  c.translate(0, (1 - slide) * 42);
+  c.translate(0, (1 - slide) * 42 + ((p.offset || 0) * h) / 100);
   c.globalAlpha = slide;
   type(
     title,
@@ -349,7 +376,7 @@ export function frame(
     ty,
     split ? w * 0.39 : w * 0.89,
     split ? h * 0.48 : h * (wide ? 0.255 : 0.31),
-    split ? w * 0.074 : w * 0.097,
+    (split ? w * 0.074 : w * 0.097) * (p.scale || 1),
     i === 1 ? ink : fg,
   );
   c.restore();
@@ -357,7 +384,7 @@ export function frame(
     y = editorial ? h * 0.5 : split ? h * 0.17 : h * 0.47,
     b = w - x - pad,
     d = h - y - h * 0.075;
-  if (p.route === 1) {
+  if (p.route === 1 && m.shots.length) {
     c.save();
     c.globalAlpha = 0.16;
     box(x, y, b, d, p.accent, 24);
@@ -456,41 +483,220 @@ export function frame(
       c.restore();
     }
   } else {
-    const count = [1, 4, 8, 12][p.mode];
-    if (p.route === 0 && p.mode > 0) {
-      for (let j = 0; j < count; j++) {
-        c.strokeStyle = ink;
-        c.lineWidth = 2;
-        c.beginPath();
-        c.ellipse(
-          x + b / 2,
-          y + d / 2,
-          b * 0.47,
-          d * 0.35,
-          (j / count + u) * Math.PI,
-          0,
-          Math.PI * 2,
-        );
-        c.stroke();
-      }
-      box(x, y + d * 0.33, b, d * 0.34, bg);
-    }
+    // Illustration is intentionally distinct from captured product screens.
+    // The local artboard uses a 1,000-unit grid at its shorter edge.
+    const short = Math.min(b, d),
+      scale = short / 1000;
+    const W = b / scale,
+      H = d / scale;
+    const ten =
+      /^10x\.ing$/i.test(p.brand.trim()) ||
+      /^https?:\/\/(?:www\.)?10x\.ing(?:[/?#]|$)/i.test(p.url);
+    const subject = [p.brand, p.feature, p.hook, p.audience].join(" ");
+    const seed = Array.from(p.brand).reduce(
+      (n, v) => (n * 31 + v.charCodeAt(0)) >>> 0,
+      7,
+    );
+    const cycle = 2 * Math.PI;
+    const k = film ? t * 0.65 : i * 1.6;
+    const weight = 1 + p.mode * 0.25;
     c.save();
     c.beginPath();
     c.rect(x, y, b, d);
     c.clip();
-    for (let k = p.route === 0 ? count - 1 : 0; k < count; k++) {
-      c.globalAlpha = k === count - 1 ? 1 : 0.1 + (0.45 * k) / count;
-      const offset = (k - count + 1) * (p.route + 1) * b * 0.026;
-      type(
-        p.brand,
-        x - offset,
-        y + d * 0.33 + offset + slide * 18,
-        b,
-        d * 0.6,
-        b * 0.34,
-        ink,
+    c.translate(x + b / 2, y + d / 2);
+    c.scale(scale, scale);
+    c.lineCap = "round";
+    function stroke(
+      x1: number,
+      y1: number,
+      x2: number,
+      y2: number,
+      width: number,
+      color = fg,
+    ) {
+      c.strokeStyle = color;
+      c.lineWidth = width;
+      c.beginPath();
+      c.moveTo(x1, y1);
+      c.lineTo(x2, y2);
+      c.stroke();
+    }
+    function disk(x: number, y: number, r: number, color: string) {
+      c.fillStyle = color;
+      c.beginPath();
+      c.arc(x, y, r, 0, cycle);
+      c.fill();
+    }
+    function bot(
+      X: number,
+      Y: number,
+      size: number,
+      color: string,
+      index: number,
+    ) {
+      c.save();
+      c.translate(X, Y);
+      c.scale(size, size);
+      const bounce = Math.sin(k * 2 + index) * 8;
+      c.translate(0, bounce);
+      const face = light(color) > 145 ? "#161618" : "#fff";
+      stroke(0, -60, 0, -103, 10, color);
+      disk(0, -106, 13, color);
+      box(-124, -22, 248, 56, color, 19);
+      box(-101, -76, 202, 152, color, 50);
+      box(-74, -44, 148, 69, face, 30);
+      const blink = film
+        ? Math.max(0.09, Math.min(1, Math.abs(Math.sin(k * 1.4 + index)) * 14))
+        : 1;
+      for (const sx of [-30, 30])
+        box(sx - 8, -10 - 17 * blink, 16, 34 * blink, color, 8);
+      stroke(-13, 50, 13, 50, 6, face);
+      c.restore();
+    }
+    // A compact, stable family of forms for brands with no supplied photography.
+    function emblem() {
+      const petals = /health|fitness|mindful|garden|food|wellness/i.test(
+        subject,
       );
+      const code = /software|code|github|build tool|developer|api\b/i.test(
+        subject,
+      );
+      const sound = /audio|music|voice|podcast/i.test(subject);
+      const count = petals ? 8 : code ? 11 : 7 + (seed % 9);
+      c.save();
+      c.rotate((i - 0.5) * 0.11 + Math.sin(k) * 0.04);
+      if (sound || code) {
+        for (let l = -count; l <= count; l++) {
+          const a = l / count;
+          const size =
+            (0.32 + 0.67 * Math.abs(Math.cos(a * 4 + k))) *
+            (1 - 0.55 * Math.abs(a));
+          const ht = 750 * size;
+          const width = 330 / count;
+          box(
+            a * 434 - width / 2,
+            -ht / 2 + (code ? -a * 106 : 0),
+            width,
+            ht,
+            l === 0 ? ink : fg,
+            code ? 3 : width / 2,
+          );
+        }
+      } else {
+        for (let l = count - 1; l >= 0; l--) {
+          const angle = (cycle * l) / count + k * 0.08;
+          c.save();
+          c.rotate(angle);
+          c.globalAlpha = 0.35 + 0.65 * (1 - l / count);
+          c.fillStyle = l % 4 === 0 ? fg : ink;
+          c.beginPath();
+          c.ellipse(
+            0,
+            -245,
+            petals ? 95 : 48,
+            200,
+            (petals ? 0.18 : 0.42) + Math.sin(k + l * 0.43) * 0.13 * weight,
+            0,
+            cycle,
+          );
+          c.fill();
+          c.restore();
+        }
+        disk(0, 0, 70, fg);
+        disk(0, 0, 38, bg);
+      }
+      c.restore();
+    }
+    if (p.route === 0) {
+      if (ten) {
+        // A central co-founder routes work to the four channels named on 10X.ing.
+        const names = ["Outbound", "SEO / AEO", "Social media", "Community"];
+        const colors = ["#98b69f", "#aaaaaa", "#d7ab94", "#cd9aaa"];
+        const coords = names.map((_, j) => [
+          (j % 2 ? 1 : -1) * 315,
+          (j < 2 ? -1 : 1) * 310,
+        ]);
+        for (const [j, [X, Y]] of coords.entries()) {
+          const dot = (k * 0.4 + j * 0.23) % 1;
+          c.save();
+          c.globalAlpha = 0.32;
+          stroke(0, 0, X, Y, 4);
+          c.restore();
+          disk(X * dot, Y * dot, 10, ink);
+          const accent = p.mode > 1 ? ink : colors[j];
+          disk(X, Y, 97, bg);
+          bot(X, Y, 0.72, accent, j);
+          c.save();
+          c.textAlign = "center";
+          type(names[j], X, Y + (j < 2 ? -160 : 81), 350, 68, 51);
+          c.restore();
+        }
+        disk(0, 0, 164, bg);
+        bot(0, 0, 1.35, p.mode > 1 ? ink : "#b2a0ce", 5);
+      } else emblem();
+    } else if (p.route === 1) {
+      // Three offset print plates. No fabricated interface controls or analytics.
+      const labels = ten
+        ? ["Outbound", "SEO / AEO", "Social media", "Community"]
+        : [p.brand];
+      const n = ten ? 4 : 3;
+      for (let j = 0; j < n; j++) {
+        const fraction = j / (n - 1);
+        c.save();
+        const cx = (fraction - 0.5) * W * 0.19;
+        const cy = (fraction - 0.5) * H * 0.71;
+        c.translate(cx, cy + Math.sin(k + j) * 10);
+        c.rotate((fraction - 0.5) * 0.1 * weight);
+        const color = j === n - 1 ? ink : fg;
+        const paper = light(color) > 145 ? "#141414" : "#ffffff";
+        const length = W * 0.74;
+        const thickness = Math.min((H * 0.89) / n, 235);
+        box(
+          -length / 2,
+          -thickness / 2,
+          length,
+          thickness,
+          color,
+          thickness * 0.18,
+        );
+        if (ten) bot(-length * 0.34, 6, 0.6, paper, j);
+        else {
+          c.save();
+          c.translate(-length * 0.34, 0);
+          c.rotate(k * 0.16 + j * 0.55);
+          for (let l = 0; l < 5 + j; l++) {
+            c.rotate(cycle / (5 + j));
+            stroke(0, 25, 0, 72, 16, paper);
+          }
+          c.restore();
+        }
+        type(
+          labels[j % labels.length],
+          -length * 0.18,
+          -thickness * 0.23,
+          length * 0.62,
+          thickness * 0.52,
+          thickness * 0.44,
+          paper,
+        );
+        c.restore();
+      }
+    } else {
+      // A printer's proof strip, dense outlines resolving into solid ink.
+      const n = ten ? 5 : 10 + p.mode * 2;
+      for (let j = 0; j < n; j++) {
+        const a = j / (n - 1);
+        c.save();
+        c.translate((a - 0.5) * W * 0.76, Math.sin(k + a * cycle) * H * 0.19);
+        c.globalAlpha = 0.3 + 0.7 * a;
+        if (ten) bot(0, 0, Math.min(1.45, W / 1430), j === i + 1 ? ink : fg, j);
+        else {
+          c.scale(0.44, 0.44);
+          emblem();
+        }
+        c.restore();
+      }
     }
     c.restore();
   }

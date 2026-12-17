@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PithoRouteImport } from './routes/pitho'
 import { Route as ApiBriefRouteImport } from './routes/api/brief'
+import { Route as ApiVisionRouteImport } from './routes/api/vision'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,44 @@ const ApiBriefRoute = ApiBriefRouteImport.update({
   path: '/api/brief',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVisionRoute = ApiVisionRouteImport.update({
+  id: '/api/vision',
+  path: '/api/vision',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/pitho': typeof PithoRoute
   '/api/brief': typeof ApiBriefRoute
+  '/api/vision': typeof ApiVisionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/pitho': typeof PithoRoute
   '/api/brief': typeof ApiBriefRoute
+  '/api/vision': typeof ApiVisionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/pitho': typeof PithoRoute
   '/api/brief': typeof ApiBriefRoute
+  '/api/vision': typeof ApiVisionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/pitho' | '/api/brief'
+  fullPaths: '/' | '/pitho' | '/api/brief' | '/api/vision'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/pitho' | '/api/brief'
-  id: '__root__' | '/' | '/pitho' | '/api/brief'
+  to: '/' | '/pitho' | '/api/brief' | '/api/vision'
+  id: '__root__' | '/' | '/pitho' | '/api/brief' | '/api/vision'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   PithoRoute: typeof PithoRoute
   ApiBriefRoute: typeof ApiBriefRoute
+  ApiVisionRoute: typeof ApiVisionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBriefRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/vision': {
+      id: '/api/vision'
+      path: '/api/vision'
+      fullPath: '/api/vision'
+      preLoaderRoute: typeof ApiVisionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   PithoRoute: PithoRoute,
   ApiBriefRoute: ApiBriefRoute,
+  ApiVisionRoute: ApiVisionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

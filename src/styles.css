@@ -707,3 +707,38 @@
     flex-wrap: wrap;
   }
 }
+.desk .identity {
+  padding: 18px 0 10px;
+  max-width: 820px;
+}
+.desk .identity small {
+  font-size: 11px;
+  letter-spacing: 0.13em;
+}
+.studio .desk .identity h1 {
+  font-size: clamp(24px, 3vw, 40px);
+  line-height: 1.13;
+  margin: 10px 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.desk .swatch {
+  justify-content: center;
+  min-height: 120px;
+  width: 100%;
+  margin-bottom: 12px;
+  font:
+    500 28px Onest,
+    sans-serif;
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
+.desk .swatch:hover {
+  transform: translateY(-3px);
+}
+.desk .grid3 article:nth-child(2) .swatch {
+  font-family: Georgia, serif;
+}
+.desk .grid3 article:nth-child(3) .swatch {
+  font-family: monospace;
+}

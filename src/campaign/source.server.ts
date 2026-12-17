@@ -77,46 +77,171 @@ async function read(url: string, redirects = 2): Promise<string> {
   }
 }
 const clean = (s = "") => s.replace(/\s+/g, " ").trim();
-export function extractSite(html: string) {
+type SiteEvidence = {
+  name: string;
+  description: string;
+  copy: string[];
+  colors: string[];
+  video: boolean;
+  fonts?: string[];
+  images?: string[];
+  hero?: string;
+};
+const unique = (strings: string[]) => [...new Set(strings.filter(Boolean))];
+
+// Read evidence from the source document only. Never fetch URLs embedded by a page.
+export function extractSite(html: string, pageUrl?: string): SiteEvidence {
   const $ = load(html);
-  $("script,style,noscript,nav,footer,template").remove();
-  const title = clean($("title").first().text());
-  const name =
-    $('meta[property="og:site_name"]').attr("content") ||
-    title.split(/ [|–—-] /).sort((a, b) => a.length - b.length)[0];
-  const description = clean(
-    $('meta[name="description"],meta[property="og:description"]')
-      .first()
-      .attr("content"),
-  );
-  const copy = [
-    ...new Set(
-      $("h1,h2,h3,p")
-        .toArray()
-        .map((e) => clean($(e).text()))
-        .filter((t) => t.length >= 9 && t.length < 280),
+  const css = [
+    $("style").text(),
+    ...Array.from($("[style]"), (el) => $(el).attr("style") || ""),
+  ]
+    .join(";")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+  const fonts = unique(
+    Array.from(
+      css.matchAll(
+        /\bfont(?:-family\s*:\s*|\s*:[^;{}]{0,60}?\d(?:px|rem|em|%)(?:\s*\/\s*[.\w%]+)?\s+)([^,;{}]+)/gi,
+      ),
+      (m) => clean(m[1]).replace(/["']/g, ""),
+    ).filter(
+      (f) =>
+        !/^inherit$|^initial$|^var\(|^unset$|^revert$|^!|^url\(/i.test(f) &&
+        f.length < 70,
     ),
-  ];
-  const colors = [
-    ...new Set(
-      [
-        $('meta[name="theme-color"]').attr("content"),
-        ...Array.from(
-          $("[style]"),
-          (el) =>
-            $(el)
-              .attr("style")
-              ?.match(/#[a-f0-9]{6}\b/i)?.[0],
+  ).slice(0, 6);
+  const theme = $('meta[name="theme-color"]').first().attr("content") || "";
+  const accent = Array.from(
+    css.matchAll(/--[\w-]*(?:accent|brand|primary)\s*:\s*(#[\da-f]{3,6})\b/gi),
+    (m) => m[1],
+  ).slice(0, 1);
+  const palette = unique(
+    Array.from(
+      [theme, ...accent, css]
+        .join(";")
+        .matchAll(
+          /#([\da-f]{6}|[\da-f]{3})\b|\brgb\(\s*(\d{1,3})[ ,]+(\d{1,3})[ ,]+(\d{1,3})\s*\)/gi,
         ),
-      ].filter((s): s is string => !!s && /^#[a-f0-9]{6}$/i.test(s)),
+      (m) => {
+        if (m[1])
+          return (
+            "#" +
+            (m[1].length === 3
+              ? m[1].replace(/./g, "$&$&")
+              : m[1]
+            ).toLowerCase()
+          );
+        return (
+          "#" +
+          m
+            .slice(2)
+            .map((v) => Math.min(255, +v).toString(16).padStart(2, "0"))
+            .join("")
+        );
+      },
     ),
-  ];
+  );
+  const colors = palette.slice(0, 6);
+  // Preserve a chromatic accent on neutral-heavy pages.
+  const signature = palette.find((color) => {
+    const rgb = color
+      .slice(1)
+      .match(/../g)!
+      .map((x) => parseInt(x, 16));
+    return Math.max(...rgb) - Math.min(...rgb) > 80;
+  });
+  if (signature && !colors.includes(signature)) colors[5] = signature;
+  $(
+    "script,style,noscript,nav,footer,template,svg,[hidden],[aria-hidden=true],[class*=testimonial],[class*=cookie],[class*=tweet],[class*=terminal-example]",
+  ).remove();
+  $("br").replaceWith(" ");
+  const title = clean(
+    $("title").first().text() || $('meta[property="og:title"]').attr("content"),
+  );
+  const parts = title
+    .split(/\s*[|–—]\s*| - |: /)
+    .filter((t) => t && !/^(home|welcome|official site|homepage)$/i.test(t));
+  const domain = pageUrl
+    ? publicUrl(pageUrl)
+        .hostname.replace(/^www\./, "")
+        .split(".")[0]
+    : "";
+  const name =
+    parts.find(
+      (t) =>
+        domain &&
+        t.toLowerCase().replace(/\W/g, "") === domain.replace(/\W/g, ""),
+    ) ||
+    $('meta[property="og:site_name"], meta[name="application-name"]')
+      .first()
+      .attr("content") ||
+    parts.sort((a, b) => a.length - b.length)[0] ||
+    domain;
+  const hero = clean($("h1").first().text()).slice(0, 200);
+  const lede = clean(
+    $("h1").first().nextAll("p").first().text() ||
+      $("[class*=hero] p,main p").first().text(),
+  );
+  const description =
+    lede.length >= 35 && lede.length < 300
+      ? lede
+      : clean(
+          $('meta[name="description"],meta[property="og:description"]')
+            .first()
+            .attr("content"),
+        ) ||
+        lede ||
+        hero;
+  const copy = unique(
+    [
+      hero,
+      lede,
+      ...Array.from($("h2,h3"), (e) => clean($(e).text())),
+      ...Array.from($("h1,p"), (e) => clean($(e).text())),
+    ].filter((t) => t.length >= 4 && t.length < 280),
+  ).slice(0, 35);
+  const images = unique(
+    Array.from(
+      $(
+        'img,video[poster],meta[property="og:image"],meta[name="twitter:image"]',
+      ),
+      (el) => {
+        const v = $(el);
+        if (
+          el.tagName === "img" &&
+          [v.attr("width"), v.attr("height")].some(
+            (s) => s && parseInt(s, 10) < 96,
+          )
+        )
+          return "";
+        const path =
+          v.attr("data-src") ||
+          v.attr("src") ||
+          v.attr("poster") ||
+          v.attr("content");
+        if (
+          !path ||
+          path.length > 1800 ||
+          /avatar|portrait|tracking|pixel\.gif|testimonial/i.test(path)
+        )
+          return "";
+        try {
+          return publicUrl(new URL(path, pageUrl).href).href;
+        } catch {
+          return "";
+        }
+      },
+    ),
+  ).slice(0, 8);
   return {
     name: clean(name).slice(0, 60),
     description: description.slice(0, 300),
-    copy: copy.slice(0, 35),
-    colors: colors.slice(0, 6),
-    video: $("video").length > 0,
+    hero,
+    copy,
+    colors,
+    fonts,
+    images,
+    video: $("video,iframe[src*='youtube'],iframe[src*='vimeo']").length > 0,
   };
 }
 export function extractGuide(config: string) {
@@ -177,7 +302,9 @@ async function github(raw: string) {
 }
 export async function inspect(site: string, repo: string) {
   const [web, code] = await Promise.allSettled([
-    site ? read(publicUrl(site).href).then(extractSite) : null,
+    site
+      ? read(site).then((html) => extractSite(html, publicUrl(site).href))
+      : null,
     repo ? github(repo) : null,
   ]);
   return {

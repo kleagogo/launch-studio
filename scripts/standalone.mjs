@@ -145,7 +145,9 @@ const offlineScan = async (_, options) => {
 };
 const script =
   (web ? "window.previewStorage={getItem:()=>null,setItem:()=>{}};" : "") +
-  "window.snapshot=" +
+  "window.tenSite=" +
+  read("src/projects/ten.json", "utf8") +
+  ";window.snapshot=" +
   read("src/campaign/pitho.json", "utf8") +
   ";window.works=" +
   JSON.stringify(works) +
@@ -170,7 +172,7 @@ writeFileSync(
     ? html
         .replace(
           "media-src blob: data:; connect-src 'none'; img-src data: blob:",
-          "media-src blob: data: https://raw.githubusercontent.com; connect-src https://api.github.com https://raw.githubusercontent.com; img-src data: blob: https://raw.githubusercontent.com",
+          "media-src blob: data: https://raw.githubusercontent.com; connect-src https://r.jina.ai https://api.github.com https://raw.githubusercontent.com; img-src data: blob: https://raw.githubusercontent.com",
         )
         .replace(
           '<div id="root"></div>',
