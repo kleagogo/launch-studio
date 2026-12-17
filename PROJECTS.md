@@ -17,3 +17,7 @@ The default director uses weighted rules and compares smaller rasterized candida
 For optional multimodal review on a trusted local server, set LAUNCH_STUDIO_VISION=1 and OPENAI_API_KEY in the server environment and restart. Review & refine then offers an explicit action to send the first Instagram graphic, selected product fields and source notes to OpenAI. Usage may incur charges. Never embed keys in the HTML edition. Before enabling on a public server add access controls and durable usage budgets. The local process rate limit is not a substitute for these.
 
 Run node --test scripts/{projects,campaign,studio}.test.mjs to check parsing, audience and concept selection. Run npm run typecheck and npm run build before refreshing the browser editions with node scripts/standalone.mjs --web and node scripts/standalone.mjs Launch-Studio.html.
+
+## Local semantic index
+
+The indexer compares all 1,000 local WebP studies with 24 visual prompts using CLIP and saves the 75 highest-ranked IDs for each prompt. See scripts/visual-index.py for the model and build instructions. The browser maps product language to these fixed prompts and re-ranks by composition, palette and detail. Review & refine suggests a contrasting accent. The index never uploads a project and does not embed arbitrary incoming screenshots. The separate discovery URL list is outside this index. Refreshes are manual.

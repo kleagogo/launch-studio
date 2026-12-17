@@ -65,3 +65,17 @@ test("browser reader rejects query parameters, skips navigation and separates he
   );
   assert.match(stripe.site.description, /banking, and/);
 });
+
+test("every CLIP shortlist resolves to distinct local studies", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (path) =>
+    JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+  const ids = new Set(read("../public/studies.json").map((v) => v.id));
+  const index = read("../src/projects/visual-index.json");
+  assert.equal(ids.size, 1000);
+  assert.equal(Object.keys(index).length, 24);
+  for (const rows of Object.values(index)) {
+    assert.equal(new Set(rows).size, 75);
+    assert.ok(rows.every((id) => ids.has(id)));
+  }
+});

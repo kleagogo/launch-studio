@@ -1,3 +1,4 @@
+import { retrieve, distance } from "./matching";
 import { useEffect, useState } from "react";
 import { frame, media, concepts, routes, type Project } from "./director";
 import type { Study } from "../studio/catalog";
@@ -123,19 +124,7 @@ export function Review({
       set(e instanceof Error ? e.message : "Review failed");
     }
   }
-  const rgb = (s: string) =>
-    [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
-  const cost = (a: string, b: string) =>
-    rgb(a).reduce((sum, x, i) => sum + Math.abs(x - rgb(b)[i]), 0);
-  const match = studies
-    .map((s) => ({
-      s,
-      d:
-        Math.min(...s.colors.map((x) => cost(x, p.accent))) +
-        Math.min(...s.colors.map((x) => cost(x, p.ground))) +
-        (s.detail === "quiet" && p.mode < 2 ? -55 : 0),
-    }))
-    .sort((a, b) => a.d - b.d)[0]?.s;
+  const { match, subject } = retrieve(p, studies, routes[p.route]);
   return (
     <details>
       <summary>Review & refine</summary>
@@ -153,13 +142,16 @@ export function Review({
       </div>
       {match && (
         <p>
-          Palette study · {match.title} by {match.artist} · {match.focus} focus{" "}
+          Visual match · {subject} · {match.title} by {match.artist} ·{" "}
+          {match.focus} focus{" "}
           <button
             onClick={() =>
               apply({
                 accent: match.colors
                   .slice()
-                  .sort((a, b) => cost(b, p.ground) - cost(a, p.ground))[0],
+                  .sort(
+                    (a, b) => distance(b, p.ground) - distance(a, p.ground),
+                  )[0],
               })
             }
           >
