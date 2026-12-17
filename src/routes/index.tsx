@@ -1,3 +1,4 @@
+import Kit from "../campaign/Kit";
 import { Campaign } from "../campaign/Campaign";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -83,7 +84,7 @@ function Studio() {
     [brief, set] = useState(initial),
     [items, show] = useState<Concept[]>([]),
     [votes, save] = useState<Votes>({}),
-    [tab, go] = useState("Campaigns"),
+    [tab, go] = useState("Kit"),
     [busy, wait] = useState(true),
     [error, fail] = useState(""),
     [page, more] = useState(40);
@@ -145,16 +146,6 @@ function Studio() {
       fail("Feedback is available only until this tab closes.");
     }
   }
-  const match = refs.filter(
-    (r) =>
-      (!group || r.group === group) &&
-      (!tone || r.colors.some((s) => palette(s) === tone)) &&
-      (!detail || [r.tone, r.detail].includes(detail)) &&
-      [r.artist, r.medium, r.title, r.date, r.group, r.focus, ...r.colors]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-  );
   const pinned = refs.find((r) => r.id === brief.reference);
   function choose(p: Partial<Brief>) {
     set({ ...brief, ...p });
@@ -169,7 +160,7 @@ function Studio() {
           Launch Studio
         </strong>
         <nav>
-          {["Campaigns", "Studio", "Library"].map((t) => (
+          {["Kit", "Campaigns", "Studio"].map((t) => (
             <button key={t} aria-pressed={tab === t} onClick={() => go(t)}>
               {t}
             </button>
@@ -195,7 +186,10 @@ function Studio() {
           }}
         />
       </div>
-      {tab === "Campaigns" ? null : tab === "Studio" ? (
+      <div hidden={tab !== "Kit"}>
+        <Kit />
+      </div>
+      {tab !== "Studio" ? null : (
         <>
           <form
             onSubmit={(e) => {
@@ -289,9 +283,6 @@ function Studio() {
                   Reset color
                 </button>
               )}
-              <button type="button" onClick={() => go("Library")}>
-                {pinned ? "Using " + pinned.title.slice(0, 24) : "+ Reference"}
-              </button>
               {pinned && (
                 <button
                   type="button"
@@ -361,97 +352,6 @@ function Studio() {
               </article>
             ))}
           </section>
-        </>
-      ) : (
-        <>
-          <div className="heading">
-            <h1>Reference library</h1>
-            <span>
-              {match.length.toLocaleString("en-US")} works · Cleveland Museum of
-              Art · CC0
-            </span>
-          </div>
-          <div className="tools filters">
-            <label>
-              <Search size={17} />
-              <input
-                aria-label="Search artworks"
-                placeholder="Artist, title, medium, year…"
-                value={query}
-                onChange={(e) => search(e.target.value)}
-              />
-            </label>
-            {[
-              [group, filter, groups, "Collections"],
-              [
-                tone,
-                tint,
-                ["Blue", "Gold", "Green", "Neutral", "Red"],
-                "Colors",
-              ],
-              [
-                detail,
-                density,
-                ["dark", "light", "quiet", "dense"],
-                "Visual qualities",
-              ],
-            ].map(([value, change, options, name]) => (
-              <select
-                key={String(name)}
-                aria-label={String(name)}
-                value={String(value)}
-                onChange={(e) => (change as typeof tint)(e.target.value)}
-              >
-                <option value="">{String(name)}</option>
-                {(options as string[]).map((o) => (
-                  <option key={o}>{o}</option>
-                ))}
-              </select>
-            ))}
-          </div>
-          <p>
-            Choose a work for its palette. Image-based directions also crop the
-            artwork into the poster.
-          </p>
-          <section className="works">
-            {match.slice(0, page).map((r) => (
-              <article key={r.id}>
-                <button
-                  className="work"
-                  onClick={() =>
-                    choose({ reference: r.id, accent: "", lock: false })
-                  }
-                >
-                  <img
-                    loading="lazy"
-                    src={"/studies/" + r.id + ".webp"}
-                    alt={r.title}
-                  />
-                  <span>Use reference ↗</span>
-                </button>
-                <div className="swatches">
-                  {r.colors.map((s, i) => (
-                    <i key={i} style={{ background: s }} />
-                  ))}
-                </div>
-                <a href={r.url} target="_blank" rel="noreferrer">
-                  {r.title} ↗
-                </a>
-                <p>
-                  {r.artist} · {r.date}
-                </p>
-                <p>
-                  {r.medium} · {r.detail} · {r.tone}
-                </p>
-              </article>
-            ))}
-          </section>
-          {!match.length && <p>No matches. Try a broader search.</p>}
-          {match.length > page && (
-            <button className="primary" onClick={() => more(page + 40)}>
-              Show more
-            </button>
-          )}
         </>
       )}
     </main>

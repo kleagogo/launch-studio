@@ -2,7 +2,7 @@
 
 [**Open Launch Studio in your browser**](https://htmlpreview.github.io/?https://raw.githubusercontent.com/kleagogo/launch-studio/feature/taste-studio/docs/index.html)
 
-The browser edition runs through GitHub HTML Preview. It loads the visual library from GitHub on demand, reads public GitHub repositories, and includes the Pitho example. Paste website copy for other brands. Ratings last for the current page session. Use public materials in this third-party preview.
+The Kit tab opens the Pitho campaign with three posts per platform, a 24-second film and a Product Hunt package. Campaigns still generates a separate editable three-slide brief. The browser edition runs through GitHub HTML Preview. It loads the visual library from GitHub on demand, reads public GitHub repositories, and includes the Pitho example. Paste website copy for other brands. Ratings last for the current page session. Use public materials in this third-party preview.
 
 Generate the web entry with `node scripts/standalone.mjs --web` after `npm run build`. JavaScript dependencies are locked in the root and film package lockfiles. The reference importer uses Python packages pinned in `scripts/requirements.txt`. The app and film have separate package manifests.
 
@@ -51,3 +51,8 @@ The library takes cues from [10M](https://www.10m.co/) for color discovery and E
 Each rendered concept gets a heuristic score from headline contrast, type size, wrapping, accent visibility, brand length and sampled foreground coverage. This cannot judge message quality, originality or audience response. Source work and direction intent are shown alongside each review.
 
 Choose Overall, Type, Layout or Art direction before approving or rejecting a concept. Click the same vote to undo. One rating per concept is kept in browser local storage (launch-studio.feedback.1), including brief text in the key. It is local to this browser and origin. Future generations combine signed votes for shared attributes with exploration, then rank finished posters using technical scores and preference weights. No account, external model training or cross-device syncing is involved.
+
+
+## Pitho demo kit
+
+Live page captures in launch/demo come from https://app.pitho.io/demo with the section parameter matching each filename. The style decisions in launch/direction.json are human annotations. The renderer implements the layout, palette, photo crops and typography in scripts/kit.mjs. Run node scripts/kit.mjs and bash scripts/kit-film.sh launch/end.png to reproduce the artwork and movie. The film needs FFmpeg and the original Pitho video. Kit.tsx pins public media to a verified GitHub revision. Update the pin after regenerating. The museum studies remain internal to the layout experiments. They do not determine the Pitho campaign.

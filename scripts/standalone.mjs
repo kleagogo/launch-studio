@@ -158,7 +158,7 @@ writeFileSync(
     ? html
         .replace(
           "connect-src 'none'; img-src data: blob:",
-          "connect-src https://api.github.com https://raw.githubusercontent.com; img-src data: blob: https://raw.githubusercontent.com",
+          "media-src https://raw.githubusercontent.com; connect-src https://api.github.com https://raw.githubusercontent.com; img-src data: blob: https://raw.githubusercontent.com",
         )
         .replace(
           '<div id="root"></div>',
