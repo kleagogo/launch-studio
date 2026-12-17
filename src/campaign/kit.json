@@ -1,0 +1,100 @@
+[
+  {
+    "channel": "Instagram",
+    "title": "Which logo goes to print?",
+    "caption": "The printer needs the logo today. Your client has three ZIPs. Give them one link to the approved files and the right format.\n\nhttps://app.pitho.io/demo?section=logo",
+    "file": "Instagram-1.png",
+    "section": "logo"
+  },
+  {
+    "channel": "Instagram",
+    "title": "Copy the hex. Skip the hunt.",
+    "caption": "That green from the deck? Open Colors & Gradients and click the swatch to copy its value. Save this for your next handoff.\n\nhttps://app.pitho.io/demo?section=colors",
+    "file": "Instagram-2.png",
+    "section": "colors"
+  },
+  {
+    "channel": "Instagram",
+    "title": "Which font goes where?",
+    "caption": "A typeface name only tells half the story. Show your client what goes in headings and what goes in body copy, side by side.\n\nhttps://app.pitho.io/demo?section=typography",
+    "file": "Instagram-3.png",
+    "section": "typography"
+  },
+  {
+    "channel": "X",
+    "title": "Send the link. Skip the directions.",
+    "caption": "“Where’s the logo?” Send the section itself. This link opens directly on the files.\n\nhttps://app.pitho.io/demo?section=logo",
+    "file": "X-1.png",
+    "section": "logo"
+  },
+  {
+    "channel": "X",
+    "title": "What’s the exact green?",
+    "caption": "It’s #8CFF2E. Next time, click the swatch to copy it straight from the hub.\n\nhttps://app.pitho.io/demo?section=colors",
+    "file": "X-2.png",
+    "section": "colors"
+  },
+  {
+    "channel": "X",
+    "title": "Show the rule beside the work.",
+    "caption": "How much space does the wordmark need? Put the answer where your client can find it.\n\nhttps://app.pitho.io/demo?section=guidelines",
+    "file": "X-3.png",
+    "section": "guidelines"
+  },
+  {
+    "channel": "LinkedIn",
+    "title": "The handoff outlasts the pitch.",
+    "caption": "The presentation ends on Friday. The first request for a logo arrives on Monday. We built Pitho so agencies can send a client straight to the approved files. What do clients ask you to resend most?\n\nhttps://app.pitho.io/demo?section=logo",
+    "file": "LinkedIn-1.png",
+    "section": "logo"
+  },
+  {
+    "channel": "LinkedIn",
+    "title": "Give the next designer context.",
+    "caption": "A contractor joining halfway through a project needs more than a folder of fonts. In our own hub, Onest carries headlines and Inter handles body copy. Here is how we document that decision.\n\nhttps://app.pitho.io/demo?section=typography",
+    "file": "LinkedIn-2.png",
+    "section": "typography"
+  },
+  {
+    "channel": "LinkedIn",
+    "title": "Make the next review easier.",
+    "caption": "If the same logo spacing issue comes up every review, put the rule in the handoff. Our demo shows the dos and don’ts alongside the brand assets. Which rule would you add first?\n\nhttps://app.pitho.io/demo?section=guidelines",
+    "file": "LinkedIn-3.png",
+    "section": "guidelines"
+  },
+  {
+    "channel": "Gallery",
+    "title": "One brand hub per client.",
+    "caption": "Open the approved logo files.\n\nhttps://app.pitho.io/demo?section=logo",
+    "file": "Gallery-1.png",
+    "section": "logo"
+  },
+  {
+    "channel": "Gallery",
+    "title": "Click a swatch to copy its value.",
+    "caption": "Color values and usage notes.\n\nhttps://app.pitho.io/demo?section=colors",
+    "file": "Gallery-2.png",
+    "section": "colors"
+  },
+  {
+    "channel": "Gallery",
+    "title": "See which typeface goes where.",
+    "caption": "Headline and body styles.\n\nhttps://app.pitho.io/demo?section=typography",
+    "file": "Gallery-3.png",
+    "section": "typography"
+  },
+  {
+    "channel": "Gallery",
+    "title": "Keep usage rules within reach.",
+    "caption": "Guidelines for the next handoff.\n\nhttps://app.pitho.io/demo?section=guidelines",
+    "file": "Gallery-4.png",
+    "section": "guidelines"
+  },
+  {
+    "channel": "Gallery",
+    "title": "Share how the brand sounds.",
+    "caption": "Writing guidance in the hub.\n\nhttps://app.pitho.io/demo?section=brand-voice",
+    "file": "Gallery-5.png",
+    "section": "brand-voice"
+  }
+]

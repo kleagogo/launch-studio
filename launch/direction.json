@@ -1,0 +1,13 @@
+{
+ "basis":"Human interpretation of pitho.io, the eye film, brand.config.ts and the live demo. No automated semantic classification.",
+ "composition":"Left-aligned headline above an enlarged interface. Keep the sidebar for landscape context. Crop it for portrait.",
+ "typography":"Onest Regular, oversized, tracking -4%. Native product type inside captures.",
+ "focalPoint":"A downloadable logo, clickable swatch, type specimen or usage rule",
+ "color":"Ink, white and a single Signal marker outside the UI",
+ "material":"Flat digital surfaces",
+ "lighting":"Subtle vertical gradient from Ink to slate",
+ "mood":"Calm, precise and practical",
+ "storytelling":"Start with a client question, reveal the relevant section, link to that exact destination.",
+ "bestSuitedFor":"Agency handoff and product education",
+ "avoidWhen":"An interaction needs step-by-step explanation. Use a recorded walkthrough instead."
+}

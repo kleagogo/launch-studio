@@ -1,0 +1,39 @@
+PITHO / PRODUCT HUNT SUBMISSION
+
+Name
+Pitho
+
+Tagline
+One shareable brand hub for every agency client
+
+Description
+The printer needs the approved logo. The developer needs the exact green. Your client needs both without searching an old email thread. Pitho gives agencies one hub per client for logos, colors, typography and guidelines. Mark the current file, add usage notes and send a link straight to the section someone needs.
+
+Product
+https://pitho.io/
+Interactive demo
+https://app.pitho.io/demo?section=logo
+
+Suggested tags to check in the editor
+Design Tools, Productivity, SaaS
+
+Maker comment draft
+Hi Product Hunt! What happens to a brand after the handoff? A few weeks later, the same questions come back. Which logo goes to the printer? What was that green? Where are the type specs?
+
+I built Pitho to give each client one reliable place to look. Try the demo using Pitho’s own brand. Open Logo, then Colors & Gradients and click Signal. You’ve just copied the same green you see in the campaign.
+
+I’d love to hear which part of your last handoff still needed a follow-up email. What did your client ask you to send again?
+
+Before submitting
+Use a maker’s personal account with posting access. Confirm the product URL, first launch or relaunch status, maker names and handles, current pricing and launch date. Choose up to three available tags. Check any optional offer and expiry before including it. Add genuine product shoutouts if applicable.
+Upload icon.png (240 square) and Gallery-1 to Gallery-5 in order (1270 by 760). Add the demo link. For optional video, upload pitho.mp4 to a supported host and add its public watch URL. Review the mobile preview, test links signed out, approve the maker comment and schedule only when ready.
+On launch day
+Post the maker comment. Share the actual Product Hunt listing link and invite feedback, without soliciting votes. Answer questions and log objections.
+After launch
+Compare demo visits, hub creation and first shares. Follow up with people who requested updates.
+
+Announcement draft
+Pitho is live on Product Hunt. Try the demo with our own brand files and tell us what would make your next client handoff easier. [Insert listing URL after launch]
+
+Guide
+https://help.producthunt.com/en/articles/17834537-4-build-your-product-page
