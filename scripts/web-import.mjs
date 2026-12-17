@@ -41,9 +41,13 @@ export async function webImport(_, options) {
         )
           .then((r) => r.text())
           .catch(() => "");
-      const [readme, config] = await Promise.all([
+      const [readme, config, description] = await Promise.all([
         content("README.md"),
         content("brand.config.ts"),
+        get("https://api.github.com/repos/" + slug)
+          .then((r) => r.json())
+          .then((v) => v.description)
+          .catch(() => ""),
       ]);
       const guide = {
         name: config.match(/\bname:\s*['"]([^'"]+)/)?.[1] || "",
@@ -61,12 +65,16 @@ export async function webImport(_, options) {
         slug,
         sha,
         guide,
-        summary: readme
-          .split(/^## /m)[0]
-          .replace(/^# .*/m, "")
-          .replace(/\s+/g, " ")
-          .trim()
-          .slice(0, 340),
+        summary:
+          description ||
+          readme
+            .replace(/<[^>]*>/g, " ")
+            .replace(/!?\[[^\]]*\]\([^)]*\)/g, " ")
+            .split(/^## /m)[0]
+            .replace(/^# .*/m, "")
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, 340),
         changes: commits.map((c) => ({
           sha: c.sha,
           title: c.commit.message.split("\n")[0].slice(0, 130),

@@ -1,0 +1,94 @@
+{
+  "chart-area": [
+    "https://www.8bitcn.com/docs/blocks/charts/chart-area-step",
+    "https://ui.zyeon.ai/docs/charts/chart-area-stacked",
+    "https://design.helpmarq.com/components/chart-area-aurora"
+  ],
+  "number-ticker": [
+    "https://magicui.design/docs/components/number-ticker",
+    "https://ui.aceternity.com/blocks/stats-sections/stats-with-number-ticker",
+    "https://shadcnspace.com/components/number-ticker",
+    "https://www.assistant-ui.com/elements/number-ticker",
+    "https://shadcndashboard.dev/components/number-ticker",
+    "https://ui.zyeon.ai/docs/display/number-ticker",
+    "https://ui.tinkererslabs.com/docs/components/number-ticker/",
+    "https://ui.cuelark.com/components/number-ticker",
+    "https://uiset.dev/docs/components/number-ticker",
+    "https://reactmotionkit.com/docs/components/number-ticker"
+  ],
+  "screenshot": [
+    "https://www.shadcn-ui-blocks.com/blocks/marketing-pro/product-tours/annotated-screenshot",
+    "https://www.shadcn-ui-blocks.com/blocks/marketing/hero-sections/with-product-screenshots",
+    "https://gooseui.pro/docs/components/hover-scroll-screenshot"
+  ],
+  "perspective": [
+    "https://smoothui.dev/docs/components/perspective-text-3d",
+    "https://uselayouts.com/docs/components/perspective-text-scroll",
+    "https://www.shadcn-ui-blocks.com/blocks/components/cards/perspective-hover-card",
+    "https://ui.zyeon.ai/docs/media/perspective-marquee",
+    "https://remotionui.com/docs/components/perspective-marquee"
+  ],
+  "text-reveal": [
+    "https://magicui.design/docs/components/text-reveal",
+    "https://magicui.design/docs/components/dia-text-reveal",
+    "https://ui.aceternity.com/components/text-reveal-card",
+    "https://shadcncraft.com/components/pro-marketing/text-reveal",
+    "https://ui.unlumen.com/components/text-reveal",
+    "https://ui.zyeon.ai/docs/text/text-reveal",
+    "https://remotionui.com/docs/components/text-reveal-shader",
+    "https://snapcn.dev/docs/text/text-reveal",
+    "https://cojeev.com/ui/docs/text-reveal/",
+    "https://beamline.io/components/text-reveal"
+  ],
+  "mockup": [
+    "https://www.shadcn-ui-blocks.com/blocks/marketing-pro/comparison-sections/side-by-side-mockups",
+    "https://www.shadcn-ui-blocks.com/blocks/marketing-pro/contact-sections/form-with-map-mockup",
+    "https://www.shadcn-ui-blocks.com/blocks/marketing-pro/ctas/split-with-mockup",
+    "https://www.shadcn-ui-blocks.com/blocks/marketing-pro/feature-sections/cards-with-mockups",
+    "https://www.shadcn-ui-blocks.com/blocks/marketing-pro/feature-sections/mockup-with-callouts",
+    "https://www.shadcn-ui-blocks.com/blocks/marketing-pro/hero-sections/centered-with-browser-mockup",
+    "https://www.shadcn-ui-blocks.com/blocks/marketing-pro/hero-sections/centered-with-video-mockup",
+    "https://www.shadcn-ui-blocks.com/blocks/marketing-pro/hero-sections/split-with-chat-mockup",
+    "https://www.shadcn-ui-blocks.com/blocks/marketing-pro/localization-sections/translation-workflow-mockup",
+    "https://www.shadcn-ui-blocks.com/blocks/marketing-pro/mobile-app-sections/push-notification-mockup"
+  ],
+  "comparison": [
+    "https://magicui.design/docs/components/code-comparison",
+    "https://shadcnship.com/blocks/comparison-01",
+    "https://reui.io/blocks/ecommerce/comparison/comparison-1",
+    "https://reui.io/blocks/ecommerce/comparison/comparison-2",
+    "https://reui.io/blocks/ecommerce/comparison/comparison-3",
+    "https://reui.io/blocks/ecommerce/comparison/comparison-4",
+    "https://reui.io/blocks/ecommerce/comparison/comparison-5",
+    "https://reui.io/blocks/ecommerce/comparison/comparison-6",
+    "https://shadcnspace.com/blocks/ecommerce/product-comparison",
+    "https://www.shadcn-ui-blocks.com/blocks/application-pro/billing/upgrade-comparison-card"
+  ],
+  "stacked-cards": [
+    "https://ui.aceternity.com/blocks/empty-states/empty-state-with-stacked-cards"
+  ],
+  "focus": [
+    "https://smoothui.dev/docs/components/focus-blur-resolve",
+    "https://uselayouts.com/docs/components/focus-testimonials",
+    "https://ui.aceternity.com/components/focus-cards",
+    "https://www.shadcn-ui-blocks.com/blocks/application-pro/accessibility/focus-order-inspector",
+    "https://www.shadcn-ui-blocks.com/blocks/application-pro/app-shells/focus-mode-shell",
+    "https://www.shadcn-ui-blocks.com/blocks/marketing/blog-sections/hero-focus",
+    "https://www.shadcn-ui-blocks.com/blocks/portfolio-pro/coaching-mentoring/focus-areas",
+    "https://www.shadcn-ui-blocks.com/blocks/portfolio-pro/hero-sections/cta-focused-hero",
+    "https://www.shadcn-ui-blocks.com/blocks/portfolio/portfolio-case-studies/large-visual-focus-case-study",
+    "https://ui.zyeon.ai/docs/hooks/use-focus-trap"
+  ],
+  "marquee": [
+    "https://magicui.design/docs/components/marquee",
+    "https://ui.tripled.work/components/native-marquee",
+    "https://ui.aceternity.com/components/3d-marquee",
+    "https://ui.aceternity.com/blocks/logo-clouds/logo-cloud-marquee",
+    "https://ui.aceternity.com/blocks/testimonials/testimonials-marquee-grid",
+    "https://ui.aceternity.com/blocks/testimonials/testimonials-marquee-grid-boxed",
+    "https://beui.dev/components/motion/marquee",
+    "https://shadcnspace.com/components/marquee",
+    "https://www.shadcn-ui-blocks.com/blocks/modern-saas/logo-clouds/dual-marquee",
+    "https://www.shadcn-ui-blocks.com/blocks/portfolio-pro/hero-sections/hero-with-marquee"
+  ]
+}

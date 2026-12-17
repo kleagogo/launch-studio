@@ -149,14 +149,21 @@ async function github(raw: string) {
     read(
       "https://raw.githubusercontent.com/" + slug + "/" + sha + "/" + path,
     ).catch(() => "");
-  const [readme, guide] = await Promise.all([
+  const [readme, guide, description] = await Promise.all([
     file("README.md"),
     file("brand.config.ts"),
+    read(base)
+      .then((s) => String(JSON.parse(s).description || ""))
+      .catch(() => ""),
   ]);
-  const summary = clean(readme.split(/^## /m)[0].replace(/^# .*/m, "")).slice(
-    0,
-    340,
-  );
+  const summary = clean(
+    description ||
+      readme
+        .replace(/<[^>]*>/g, " ")
+        .replace(/!?\[[^\]]*\]\([^)]*\)/g, " ")
+        .split(/^## /m)[0]
+        .replace(/^# .*/m, ""),
+  ).slice(0, 340);
   return {
     slug,
     sha,

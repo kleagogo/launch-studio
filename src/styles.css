@@ -588,3 +588,122 @@
     margin-bottom: 14px;
   }
 }
+.desk {
+  margin: 32px auto 80px;
+}
+.desk .bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+.desk .title {
+  margin-top: 42px;
+}
+.desk h1 {
+  margin-right: auto;
+}
+.desk .switch {
+  padding-bottom: 20px;
+  border-bottom: 1px solid #0002;
+}
+.desk :is(button, input, textarea, select) {
+  max-width: 100%;
+  border: 1px solid #23232325;
+  border-radius: 9px;
+  padding: 9px 14px;
+  font-size: 14px;
+  background: white;
+}
+.desk .bar select {
+  max-width: min(100%, 520px);
+  text-overflow: ellipsis;
+}
+.desk .hot,
+.desk button[aria-pressed="true"] {
+  background: #21211f;
+  color: white;
+}
+.studio .desk .hot:hover {
+  background: #444;
+}
+.desk .fields,
+.desk .grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 20px 0;
+}
+.desk .fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.desk label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+.studio .desk input[type="color"] {
+  height: 42px;
+  width: 100%;
+  padding: 5px;
+}
+.desk canvas,
+.desk video {
+  width: 100%;
+  border-radius: 10px;
+}
+.desk .cut {
+  max-width: 900px;
+  margin: auto;
+}
+.desk .grid3 article {
+  min-width: 0;
+}
+.desk .picked canvas {
+  outline: 3px solid #f3421b;
+  outline-offset: 3px;
+}
+.desk article > button {
+  margin-top: 10px;
+}
+.desk p {
+  margin: 8px 0;
+}
+.desk details {
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+}
+.desk summary {
+  cursor: pointer;
+  font-size: 15px;
+  color: #292923;
+}
+.desk textarea {
+  width: 100%;
+  min-height: 120px;
+}
+.desk pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 22px;
+  background: #00000006;
+  font: 15px/1.5 inherit;
+  max-height: 340px;
+  overflow: auto;
+}
+@media (max-width: 740px) {
+  .desk .grid3,
+  .desk .fields {
+    grid-template-columns: 1fr;
+  }
+  .studio nav button {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .studio header {
+    flex-wrap: wrap;
+  }
+}

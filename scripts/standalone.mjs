@@ -37,6 +37,18 @@ for (const name of ["pitho-logo", "pitho-logo-reverse", "pitho-mark-reverse"])
   art[name] = encode("launch/brand/" + name + ".svg", "image/svg+xml");
 art.eye = encode("campaign/eye.jpg", "image/jpeg");
 art.section = encode("campaign/section.png", "image/png");
+for (const file of readdirSync("public/project"))
+  art["project/" + file] = web
+    ? "https://raw.githubusercontent.com/kleagogo/launch-studio/34af0bd00f00e310a840eedd49469b82de0a12e5/public/project/" +
+      file
+    : encode(
+        "project/" + file,
+        file.endsWith("svg")
+          ? "image/svg+xml"
+          : file.endsWith("png")
+            ? "image/png"
+            : "video/mp4",
+      );
 const result = await build({
   configFile: false,
   publicDir: false,
@@ -145,7 +157,7 @@ const script =
   code;
 mkdirSync(dirname(out), { recursive: true });
 const html =
-  '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; img-src data: blob:; font-src data:"><title>Launch Studio</title><style>' +
+  '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="media-src blob: data:; connect-src \'none\'; img-src data: blob:; font-src data:"><title>Launch Studio</title><style>' +
   css +
   '</style><div id="root"></div><script>' +
   script
@@ -157,8 +169,8 @@ writeFileSync(
   web
     ? html
         .replace(
-          "connect-src 'none'; img-src data: blob:",
-          "media-src https://raw.githubusercontent.com; connect-src https://api.github.com https://raw.githubusercontent.com; img-src data: blob: https://raw.githubusercontent.com",
+          "media-src blob: data:; connect-src 'none'; img-src data: blob:",
+          "media-src blob: data: https://raw.githubusercontent.com; connect-src https://api.github.com https://raw.githubusercontent.com; img-src data: blob: https://raw.githubusercontent.com",
         )
         .replace(
           '<div id="root"></div>',

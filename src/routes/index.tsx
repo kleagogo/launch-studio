@@ -1,3 +1,4 @@
+import Projects from "../projects/Projects";
 import Kit from "../campaign/Kit";
 import { Campaign } from "../campaign/Campaign";
 import { createFileRoute } from "@tanstack/react-router";
@@ -84,7 +85,7 @@ function Studio() {
     [brief, set] = useState(initial),
     [items, show] = useState<Concept[]>([]),
     [votes, save] = useState<Votes>({}),
-    [tab, go] = useState("Kit"),
+    [tab, go] = useState("Projects"),
     [busy, wait] = useState(true),
     [error, fail] = useState(""),
     [page, more] = useState(40);
@@ -160,7 +161,7 @@ function Studio() {
           Launch Studio
         </strong>
         <nav>
-          {["Kit", "Campaigns", "Studio"].map((t) => (
+          {["Projects", "Kit", "Campaigns", "Studio"].map((t) => (
             <button key={t} aria-pressed={tab === t} onClick={() => go(t)}>
               {t}
             </button>
@@ -170,6 +171,9 @@ function Studio() {
           Original Pitho <ArrowUpRight size={15} />
         </a>
       </header>
+      <div hidden={tab !== "Projects"}>
+        <Projects active={tab === "Projects"} />
+      </div>
       {error && <p role="alert">{error}</p>}
       <div hidden={tab !== "Campaigns"}>
         <Campaign
