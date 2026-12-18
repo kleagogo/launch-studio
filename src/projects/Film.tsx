@@ -1,3 +1,4 @@
+import { sources } from "./sources";
 import { useEffect, useRef, useState } from "react";
 import { render } from "./art";
 import { asset, frame, media, line, type Project } from "./director";
@@ -7,7 +8,9 @@ const rise = (x: number) => 1 - (1 - clamp(x)) ** 3;
 
 // Keep the first question on screen longer when the proposition is still an idea.
 function editPoints(p: Project) {
-  const opening = [6.5, 5, 4][p.route] + (p.kind === "idea" ? 1 : 0);
+  const opening =
+    (sources.find((s) => s.id === p.reference)?.opening ??
+      [6.5, 5, 4][p.route]) + (p.kind === "idea" ? 1 : 0);
   return [0, opening, opening + 10.5, [25, 26, 26.5][p.route], 30];
 }
 async function artImage(p: Project) {
@@ -44,8 +47,9 @@ function sequence(
   const fg = dark(p.ground) ? "#fff" : "#101010";
   const route = p.route;
   const titles = [0, 1, 2].map((j) => line(p, j) || p.brand);
-  const font =
-    route === 0
+  const font = p.typeface
+    ? p.typeface + ", sans-serif"
+    : route === 0
       ? "Georgia, serif"
       : route === 1
         ? "monospace"

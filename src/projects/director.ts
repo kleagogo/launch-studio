@@ -4,6 +4,8 @@ import { gsap } from "gsap";
 import type { Plan } from "../campaign/brief";
 import patterns from "./patterns.json";
 export type Project = Plan & {
+  board?: Record<string, string>;
+  reference?: string;
   direction?: string;
   rationale?: string;
   artUrl?: string;

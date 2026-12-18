@@ -96,3 +96,47 @@ test("an idea, a developer launch and a payment release generate distinct campai
   });
   assert.equal(new Set(campaigns).size, 3);
 });
+test("brand studies are product-aware and preserve the user's pins", async () => {
+  const { sources, suggest, applyReference } =
+    await import("../src/projects/sources.ts");
+  const p = {
+    brand: "Example",
+    feature: "Booking calendar for a small team",
+    ground: "#102030",
+    accent: "#456789",
+    typeface: "Georgia",
+    logo: "my-mark",
+    screens: ["my-shot"],
+    hook: "Existing promise",
+  };
+  assert.equal(suggest(p).id, "frame");
+  assert.equal(
+    suggest({ ...p, feature: "Marketing campaigns and distribution" }).id,
+    "spot",
+  );
+  assert.equal(suggest({ ...p, feature: "Plant care" }).id, "label");
+  for (const study of sources) {
+    const result = applyReference(p, study, {
+      ground: true,
+      accent: true,
+      typeface: true,
+    });
+    for (const k of Object.keys(p)) assert.deepEqual(result[k], p[k]);
+    assert.equal(result.reference, study.id);
+    assert.equal(applyReference(p, study, {}).accent, study.accent);
+  }
+});
+test("brand catalog lists only unique public HTTPS links", async () => {
+  const { readFileSync } = await import("node:fs");
+  const a = JSON.parse(
+    readFileSync(
+      new URL("../src/projects/library.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  assert.equal(new Set(a.map((row) => row.library)).size, 9);
+  assert.equal(new Set(a.map((row) => row.url)).size, a.length);
+  assert.ok(
+    a.every((row) => row.name.trim() && row.url.startsWith("https://")),
+  );
+});

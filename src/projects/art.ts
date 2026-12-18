@@ -457,8 +457,220 @@ export function render(
   const schedule = /calendly|booking|calendar|scheduling|appointment/i.test(
     context,
   );
-  const variant = ((p.mode || 0) + i) % 3;
   const time = progress * TAU;
+  if (p.reference) {
+    const R = p.reference;
+    const paper = contrast(bg, p.accent) > 3 ? p.accent : ink;
+    const sweep = animated ? enter : 1;
+    const mark = (x: number, y: number, d: number) => {
+      if (shot) screenshot(x - d * 0.55, y - d * 0.425, d * 1.1, d * 0.85);
+      else motif(x, y, d * 0.92 * sweep);
+    };
+    if (R === "label") {
+      // A printed border and an edition seal stay anchored as the subject changes.
+      for (const inset of [0.026, 0.038]) {
+        c.lineWidth = S * (inset < 0.03 ? 0.004 : 0.0016);
+        c.strokeStyle = paper;
+        c.beginPath();
+        c.roundRect(
+          S * inset,
+          S * inset,
+          w - 2 * S * inset,
+          h - 2 * S * inset,
+          S * 0.055,
+        );
+        c.stroke();
+      }
+      signature();
+      const x = wide ? w * 0.73 : w * 0.5,
+        y = h * (wide ? 0.52 : 0.35),
+        d = S * (wide ? 0.63 : 0.54);
+      c.save();
+      c.translate(x, y);
+      c.rotate(0.045 * Math.sin(time));
+      c.strokeStyle = paper;
+      c.lineWidth = S * 0.002;
+      c.beginPath();
+      c.ellipse(0, 0, d * 0.57, d * 0.5, 0, 0, TAU);
+      c.stroke();
+      c.restore();
+      mark(x, y, d * 0.87);
+      title(
+        w * 0.085,
+        h * (wide ? 0.25 : 0.61),
+        w * (wide ? 0.385 : 0.67),
+        h * (wide ? 0.52 : 0.258),
+        S * 0.112,
+        0,
+      );
+      const seal = w * 0.84;
+      dot(seal, h * 0.83, S * 0.061, paper);
+      c.save();
+      c.translate(seal, h * 0.83);
+      c.rotate(-0.16);
+      c.textAlign = "center";
+      text("0" + (i + 1), 0, 0, S * 0.087, S * 0.038, legible(paper), true);
+      c.restore();
+      line(w * 0.085, h * 0.9, w * 0.72, h * 0.9, S * 0.002, paper);
+    } else if (R === "stage") {
+      const y = wide ? 0.53 : 0.66;
+      c.save();
+      c.translate(w * 0.5, h * y);
+      c.scale(1, 0.72);
+      const halo = c.createRadialGradient(0, 0, 0, 0, 0, w * 0.68);
+      halo.addColorStop(0, blend(bg, p.accent, 0.68));
+      halo.addColorStop(0.7, blend(bg, p.accent, 0.18));
+      halo.addColorStop(1, bg);
+      rect(-w, -h * 1.5, w * 2, h * 3, bg);
+      c.fillStyle = halo;
+      c.fillRect(-w, -h * 1.5, w * 2, h * 3);
+      c.restore();
+      for (let j = 0; j < 2; j++) {
+        const X = (j ? 1 : -1) * w * (0.18 + 0.235 * sweep) + w * 0.5;
+        rect(X, h * 0.17, w * 0.003, h * 0.73, blend(bg, paper, 0.46));
+      }
+      signature();
+      title(
+        w * 0.11,
+        h * 0.16,
+        w * (wide ? 0.41 : 0.78),
+        h * (wide ? 0.65 : 0.23),
+        S * 0.119,
+        1,
+      );
+      mark(
+        w * (wide ? 0.71 : 0.5),
+        h * (wide ? 0.54 : 0.64),
+        S * (wide ? 0.61 : 0.56),
+      );
+    } else if (R === "ink") {
+      for (let k = 0; k < 95; k++) {
+        const ratio = k / 95;
+        c.strokeStyle = blend(bg, paper, 0.035 + 0.13 * ratio);
+        c.lineWidth = S * 0.001;
+        c.beginPath();
+        c.moveTo(0, h * (0.78 + ratio * 0.25));
+        c.bezierCurveTo(
+          w * 0.44,
+          h * 0.83,
+          w * (0.77 + 0.065 * Math.sin(time)),
+          h * (0.21 + ratio * 0.25),
+          w,
+          h * (0.17 + 0.28 * ratio),
+        );
+        c.stroke();
+      }
+      signature();
+      title(
+        pad,
+        h * 0.195,
+        w * (wide ? 0.51 : 0.87),
+        h * (wide ? 0.57 : 0.33),
+        S * 0.133,
+        0,
+      );
+      if (shot)
+        mark(w * (wide ? 0.77 : 0.66), h * (wide ? 0.53 : 0.737), S * 0.48);
+      else {
+        const x = w * (wide ? 0.78 : 0.7),
+          y = h * (wide ? 0.42 : 0.65);
+        for (let k = 0; k < 5; k++)
+          dot(x, y, S * 0.014 * (6 - k), blend(bg, paper, 0.04 * (k + 1)));
+        dot(x, y, S * 0.012, paper);
+      }
+      line(pad, h * 0.851, pad + S * 0.16 * sweep, h * 0.851, S * 0.002, paper);
+      text(p.next || p.brand, pad, h * 0.9, w * 0.71, S * 0.034, fg);
+    } else if (R === "frame") {
+      signature();
+      for (let j = 0; j < 4; j++) {
+        c.save();
+        c.translate(
+          w * (j % 2 ? 0.91 : 0.089),
+          h * (j < 2 ? 0.23 : 0.77) + Math.sin(time + j) * S * 0.02,
+        );
+        c.rotate((j % 2 ? 1 : -1) * 0.14);
+        const b = S * 0.09;
+        rect(
+          -b * 0.5,
+          -b * 0.5,
+          b,
+          b,
+          blend(bg, paper, 0.13 + j * 0.04),
+          b * 0.22,
+        );
+        for (let l = 0; l <= j; l++)
+          line(
+            -b * 0.22,
+            b * (l - j / 2) * 0.13,
+            b * 0.22,
+            b * (l - j / 2) * 0.13,
+            b * 0.04,
+            paper,
+          );
+        c.restore();
+      }
+      title(w * 0.16, h * 0.15, w * 0.68, h * 0.25, S * 0.105, 2);
+      mark(w * 0.5, h * 0.68, S * (wide ? 0.55 : 0.61));
+    } else if (R === "spot") {
+      const x = w * (wide ? 0.76 : 0.71),
+        y = h * (wide ? 0.5 : 0.31);
+      dot(x, y, S * (wide ? 0.32 : 0.256) * sweep, blend(bg, paper, 0.27));
+      mark(x, y, S * (wide ? 0.66 : 0.51));
+      signature();
+      title(
+        pad,
+        h * (wide ? 0.22 : 0.5),
+        w * (wide ? 0.49 : 0.87),
+        h * (wide ? 0.45 : 0.26),
+        S * 0.12,
+        0,
+      );
+      const chip = Math.min(w * 0.74, S * 0.57);
+      rect(pad, h * 0.8, chip, S * 0.09, paper, S * 0.045);
+      c.save();
+      c.textAlign = "center";
+      text(
+        p.next || p.brand,
+        pad + chip / 2,
+        h * 0.8 + S * 0.045,
+        chip * 0.87,
+        S * 0.033,
+        legible(paper),
+      );
+      c.restore();
+    } else {
+      signature();
+      const b = S * 0.17;
+      c.save();
+      c.translate(w * 0.5, h * 0.25);
+      c.rotate((1 - sweep) * 0.45);
+      for (let j = 0; j < 4; j++) {
+        c.rotate(TAU / 4);
+        rect(
+          b * 0.04,
+          b * 0.04,
+          b * 0.39,
+          b * 0.39,
+          blend(bg, paper, 0.34 + j * 0.22),
+          b * 0.055,
+        );
+      }
+      c.restore();
+      title(
+        w * 0.09,
+        h * 0.39,
+        w * 0.82,
+        h * (shot ? 0.26 : 0.42),
+        S * 0.166,
+        2,
+      );
+      if (shot) screenshot(w * 0.24, h * 0.68, w * 0.52, h * 0.27);
+      else rect(w * 0.09, h * 0.9, w * 0.82 * sweep, S * 0.01, paper);
+    }
+    c.restore();
+    return;
+  }
+  const variant = ((p.mode || 0) + i) % 3;
   if (!shot && !im && p.route === 0 && payments) {
     for (let k = 0; k < 110; k++) {
       const n = k / 110;

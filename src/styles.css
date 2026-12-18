@@ -946,3 +946,28 @@
     padding: 24px 0 10px;
   }
 }
+.flow .sourceDesk {
+  border-block: 1px solid var(--line);
+  margin: 18px 0;
+  padding: 4px 0;
+}
+.flow .sourceDesk .bar select {
+  width: auto;
+  max-width: 100%;
+}
+.flow .sourceDesk a {
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.flow .sourceRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+}
+.flow .sourceRow small {
+  margin-left: auto;
+}

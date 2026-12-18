@@ -1,3 +1,5 @@
+import Library from "./Library";
+import { applyReference, suggest, sources } from "./sources";
 import { Palette } from "./Palette";
 import cues from "./brand-cues.json";
 import { directions, caption } from "./concepts";
@@ -543,6 +545,12 @@ function Pack({
         entries[c.dataset.file + ".png"] = new Uint8Array(
           await (await png(c)).arrayBuffer(),
         );
+      if (p.board && Object.keys(p.board).length)
+        entries["inspiration.txt"] = strToU8(
+          Object.entries(p.board)
+            .map(([url, note]) => url + "\n" + note)
+            .join("\n\n"),
+        );
       entries["captions.txt"] = strToU8(
         formats
           .flatMap((s, f) =>
@@ -695,7 +703,7 @@ function Pack({
         <h2>Launch copy</h2>
         <LaunchPack p={p} />
       </div>
-      {p.credit && <p>Artwork · {p.credit}</p>}
+      {p.credit && <p>{p.credit}</p>}
     </>
   );
 }
@@ -785,6 +793,7 @@ export default function Projects() {
     [votes, vote] = useState<Record<string, number>>({}),
     [feedback, note] = useState(""),
     [status, info] = useState("");
+  const [refId, setRef] = useState("auto");
   function go(n: number) {
     jump(n);
     window.scrollTo(0, 0);
@@ -829,6 +838,7 @@ export default function Projects() {
     });
     pick(undefined);
     reroll(0);
+    setRef(p.reference || "auto");
     note("");
     go(2);
   }
@@ -876,9 +886,22 @@ export default function Projects() {
       (style["pace-" + v.route] || 0)
     );
   }
+  const recommended = suggest(p);
+  const active =
+    refId === "auto" ? recommended : sources.find((s) => s.id === refId);
   const ideas =
     step === 4
-      ? options(p, pins, round).sort((a, b) => score(b) - score(a))
+      ? options(p, pins, round)
+          .map((v) =>
+            active && active.route === v.route
+              ? applyReference(v, active, pins)
+              : { ...v, reference: undefined, credit: undefined },
+          )
+          .sort(
+            (a, b) =>
+              Number(!!b.reference) - Number(!!a.reference) ||
+              score(b) - score(a),
+          )
       : [];
   return (
     <main className="studio flow">
@@ -1127,9 +1150,16 @@ export default function Projects() {
               </button>
             </div>
             <p>{p.feature}</p>
+            <Library
+              board={p.board || {}}
+              save={(board) => set({ ...p, board })}
+              suggested={recommended}
+              active={active}
+              change={setRef}
+            />
             <div className="grid3">
               {ideas.map((v) => {
-                const ref = inspiration(v);
+                const ref = v.reference ? undefined : inspiration(v);
                 return (
                   <div key={v.route} className="proposal">
                     <Poster p={v} i={0} f={0} preview />

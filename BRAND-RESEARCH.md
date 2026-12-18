@@ -34,3 +34,13 @@ The four remote servers below returned HTTP 401 on unauthenticated initializatio
 Run `node scripts/design-mcp.mjs curated` to discover advertised tools. To query, pass the exact advertised search tool as the second argument and its JSON arguments as the third. The bridge only permits advertised search methods. Authenticated calls are unverified and may consume credits. Rebrand documents Pro access for search. Check plan limits before use.
 
 [Mobbin](https://mobbin.com/mcp), [Firecrawl](https://docs.firecrawl.dev/mcp-server) and [Figma](https://developers.figma.com/docs/figma-mcp-server/) also have connector options. Connecting a chat tool does not silently grant permissions to the published app.
+
+## Brand inspiration in Directions
+
+The optional source picker stays inside the direction step. Search 303 public links from nine libraries by title, category or provider. These include index pages, guides, category links and customer stories. Mobbin links lead to its public entry points and customer stories, without accessing its private screen database. Browse links open at the provider. Save a link with a note to include it in inspiration.txt in the campaign ZIP. Free text is for review only.
+
+Six manually authored studies are actionable. Ghia informed the printed label, Owner the illuminated stage, Resend a low-contrast editorial background, Notion Calendar the floating interface cues, Mailchimp the highlighted action and Trust the single-color reveal. The sources were inspected on public brand or gallery pages. The color values and shapes are original interpretations. No reference images, logos or footage are bundled. These are design rules, not model training.
+
+The recommendation uses product keywords. A matching study changes one direction and moves it to the front for comparison. Pinned colors and type take precedence. Clear returns to brief-only results. The chosen treatment affects graphics, motion timing and the frame renderer. All visual references are optional.
+
+Run `node scripts/refresh-library.mjs` to refresh link metadata from public landing pages or provide a directory of saved HTML files named by hostname as its first argument. The refresh is independent of the authenticated MCP bridge. Review source terms before refreshing. Run `node --test scripts/projects.test.mjs` before rebuilding the previews.
