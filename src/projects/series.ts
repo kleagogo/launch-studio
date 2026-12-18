@@ -248,7 +248,63 @@ export function series(
         topic,
       );
       const files = /pitho|logo|asset|file|design/i.test(topic);
-      if (!marketing && f === 1 && i === 1) {
+      const dev =
+        /vite\.dev|frontend|dev server|bundler|compiler|developer tool|SDK\b/i.test(
+          topic,
+        );
+      if (dev && f !== 0) {
+        if (f === 1 && i === 1) {
+          // A single changed line in an editor.
+          rect(-390, -290, 780, 580, bg, 33);
+          for (let j = -3; j <= 3; j++) {
+            const y = j * 68;
+            if (!j) rect(-390, -32, 780, 64, ink);
+            const x = -311 + (3 - Math.abs(j)) * 44;
+            rule(x, y, x + 103, y, j ? muted : bg, 21);
+            rule(x + 155, y, x + 275 + Math.cos(j) * 53, y, j ? fg : bg, 21);
+          }
+        } else if (f === 1) {
+          for (let j = -6; j <= 6; j++) {
+            const x = j * 215;
+            rule(x - 39, -95, x + 39, 0, j ? muted : ink, 35);
+            rule(x + 39, 0, x - 39, 95, j ? muted : ink, 35);
+          }
+        } else if (f === 2 && i === 1) {
+          for (let j = -3; j <= 3; j++) {
+            rule(-830, j * 93, -470, j * 93, muted, 13);
+            rule(-470, j * 93, -80, 0, muted, 13);
+          }
+          rule(0, 0, 810, 0, ink, 40);
+          rect(-125, -125, 250, 250, bg, 36);
+          dot(0, 0, 64, ink);
+        } else if (f === 2) {
+          c.lineWidth = 44;
+          c.strokeStyle = ink;
+          c.beginPath();
+          c.arc(0, 0, 292, -0.8, 4.2);
+          c.stroke();
+          rule(-220, -255, -113, -262, ink, 44);
+          rule(-113, -262, -131, -154, ink, 44);
+          rule(-57, -95, 71, 0, fg, 26);
+          rule(71, 0, -57, 95, fg, 26);
+        } else if (i === 1) {
+          for (let j = -5; j <= 5; j++) {
+            const x = j * 155;
+            rule(x, -45, x, 45 + Math.abs(j) * 38, j ? muted : ink, 62);
+            dot(x, -108, 19, j ? fg : ink);
+          }
+        } else {
+          rect(-351, -259, 702, 518, bg, 39);
+          for (let j = 0; j < 3; j++)
+            dot(-289 + j * 44, -201, 11, j ? muted : ink);
+          rule(-351, -151, 351, -151, muted, 6);
+          rule(-126, 2, -190, 61, ink, 31);
+          rule(-190, 61, -126, 120, ink, 31);
+          rule(126, 2, 190, 61, ink, 31);
+          rule(190, 61, 126, 120, ink, 31);
+          rule(35, -44, -35, 166, fg, 25);
+        }
+      } else if (!marketing && f === 1 && i === 1) {
         // A seed, a stack of proofs or a single signal.
         if (garden) {
           rule(0, 320, 0, -30, fg, 18);

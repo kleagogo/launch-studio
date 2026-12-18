@@ -467,18 +467,49 @@ export function render(
   if (!animated && f === 1) {
     signature();
     const n = 7 + Math.min(16, Math.floor((p.density || 12) / 2));
-    for (let j = 0; j < n; j++) {
-      const left = w * (0.59 + (j * 0.36) / n),
-        right = left + (w * 0.27) / n;
-      line(
-        left,
-        h * 0.16,
-        right,
-        h * (0.2 + 0.49 * Math.abs(Math.cos(j * 0.36 + seed))),
-        w * 0.01,
-        blend(bg, ink, 0.2 + (0.8 * j) / n),
-      );
-    }
+    if (tech || plants || channels) {
+      for (let j = 0; j < n; j++) {
+        const x = w * (0.59 + (0.34 * j) / n),
+          y = h * (0.24 + j * 0.032);
+        if (tech)
+          line(
+            x,
+            y,
+            x + w * (0.05 + 0.016 * Math.cos(j)),
+            y,
+            w * 0.01,
+            j === 4 ? ink : blend(ink, bg, 0.49),
+          );
+        else if (plants)
+          dot(
+            x,
+            h * (0.45 + 0.17 * Math.sin(j * 0.5)),
+            S * (0.012 + j * 0.0024),
+            blend(ink, bg, (j / n) * 0.7),
+          );
+        else
+          line(
+            x,
+            h * 0.22,
+            w * 0.78,
+            h * 0.68,
+            S * 0.006,
+            blend(ink, bg, (j / n) * 0.75),
+          );
+      }
+    } else
+      for (let j = 0; j < n; j++) {
+        const left = w * (0.59 + (j * 0.36) / n),
+          right = left + (w * 0.27) / n;
+        line(
+          left,
+          h * 0.16,
+          right,
+          h * (0.2 + 0.49 * Math.abs(Math.cos(j * 0.36 + seed))),
+          w * 0.01,
+          blend(bg, ink, 0.2 + (0.8 * j) / n),
+        );
+      }
     title(pad, h * 0.18, 0.49 * w, h * 0.66, S * 0.136, 2);
     if (shot && m.shots.length > 3)
       screenshot(w * 0.57, h * 0.36, w * 0.37, h * 0.52);
@@ -495,7 +526,25 @@ export function render(
     text(p.audience || p.brand, pad, h * 0.796, w * 0.46, S * 0.042);
     if (shot && m.shots.length > 4)
       screenshot(w * 0.55, h * 0.655, w * 0.39, h * 0.3);
-    else
+    else if (tech || channels || plants) {
+      for (let j = 0; j < 5; j++) {
+        const x = w * (0.56 + 0.08 * j),
+          y = h * 0.803;
+        if (tech)
+          rect(
+            x,
+            y - 0.092 * S,
+            S * 0.048,
+            S * (0.06 + j * 0.038),
+            j === 4 ? ink : blend(ink, bg, 0.45),
+            S * 0.009,
+          );
+        else if (channels) {
+          line(x, y - 0.092 * S, w * 0.75, y + 0.09 * S, S * 0.004, ink);
+          dot(x, y - 0.092 * S, S * 0.017, fg);
+        } else dot(x, y, S * (0.01 + 0.007 * j), ink);
+      }
+    } else
       for (let j = 0; j < 4; j++) {
         const k = (j + 1) * S * 0.042;
         c.strokeStyle = blend(ink, bg, j * 0.12);
