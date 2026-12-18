@@ -41,6 +41,12 @@ The optional source picker stays inside the direction step. Search 303 public li
 
 Six manually authored studies are actionable. Ghia informed the printed label, Owner the illuminated stage, Resend a low-contrast editorial background, Notion Calendar the floating interface cues, Mailchimp the highlighted action and Trust the single-color reveal. The sources were inspected on public brand or gallery pages. The color values and shapes are original interpretations. No reference images, logos or footage are bundled. These are design rules, not model training.
 
-The recommendation uses product keywords. A matching study changes one direction and moves it to the front for comparison. Pinned colors and type take precedence. Clear returns to brief-only results. The chosen treatment affects graphics, motion timing and the frame renderer. All visual references are optional.
+## Per-project search
+
+The browser tries to refresh the public Rebrand, Branding Style Guides and Curated listings via Jina Reader during review. These requests contain only the gallery URLs. The offline edition uses the bundled index. Open Library research to see which listings returned usable links.
+
+The ranking code in src/projects/research.ts compares the brief, related terms, pins and measured studies. It keeps 40 leads with a cap of nine per provider. Each direction pairs a measured reference with a different source. A listing match alone does not establish a visual match. The interface distinguishes name matches, cross-category studies and measured thumbnails. Route order also depends on the available proof, launch goal and saved preferences. The six hand-authored studies can override the automatic treatment.
+
+Run node scripts/measure-library.mjs to rebuild thumbnail statistics. The checked-in profiles cover 64 public listing images. Palette, edge density and focal third describe the thumbnail only. No source artwork is bundled by this step. This is deterministic retrieval and procedural illustration with a small variation by round. It does not train a model or inspect every linked case study.
 
 Run `node scripts/refresh-library.mjs` to refresh link metadata from public landing pages or provide a directory of saved HTML files named by hostname as its first argument. The refresh is independent of the authenticated MCP bridge. Review source terms before refreshing. Run `node --test scripts/projects.test.mjs` before rebuilding the previews.

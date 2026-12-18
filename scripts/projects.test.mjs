@@ -140,3 +140,46 @@ test("brand catalog lists only unique public HTTPS links", async () => {
     a.every((row) => row.name.trim() && row.url.startsWith("https://")),
   );
 });
+
+import { research, parseFeed } from "../src/projects/research.ts";
+test("library listings accept public entries only and handle thumbnail links", () => {
+  const base = "https://www.rebrand.gallery/rebrand/";
+  const list = parseFeed(
+    0,
+    `[Open in new tab](${base}test-2026)[![Image](https://example.com/image.jpg)Test](${base}test-2026?x=1)
+[wrong](https://evil.example/rebrand/other)
+[credentials](https://admin@www.rebrand.gallery/rebrand/other)`,
+  );
+  assert.deepEqual(list, [
+    { library: "Rebrand", name: "Test", url: base + "test-2026" },
+  ]);
+});
+test("research compares varied library sources and follows the brief", () => {
+  const find = (feature) =>
+    research(
+      {
+        feature,
+        kind: "idea",
+        screens: [],
+        brand: "",
+        goal: "Test demand",
+        audience: "",
+      },
+      { list: [], checked: [] },
+    );
+  const garden = find("Plant care reminders"),
+    dev = find("Frontend developer tools");
+  assert.equal(garden.shortlist.length, 40);
+  const links = (r) => r.routes.flatMap((v) => v.references.map((q) => q.url));
+  assert.equal(new Set(links(garden)).size, 6);
+  assert.notDeepEqual(links(garden), links(dev));
+  assert.notDeepEqual(
+    garden.routes.map((v) => v.story),
+    dev.routes.map((v) => v.story),
+  );
+  for (const route of garden.routes) {
+    assert.ok(route.references[0].visual);
+    assert.ok(route.reason && route.risk);
+    assert.notEqual(route.references[0].library, route.references[1].library);
+  }
+});

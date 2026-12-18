@@ -1,3 +1,4 @@
+import { series } from "./series";
 import type { Project, media } from "./director";
 type Material = Awaited<ReturnType<typeof media>>;
 const TAU = Math.PI * 2;
@@ -48,6 +49,10 @@ export function render(
     canvas.height = h;
   }
   const c = canvas.getContext("2d")!;
+  if (i > 0) {
+    series(c, p, m, i, f, t);
+    return;
+  }
   c.save();
   const wide = w > h,
     S = Math.min(w, h),
@@ -458,6 +463,84 @@ export function render(
     context,
   );
   const time = progress * TAU;
+  // The cover on each channel has a distinct editorial role.
+  if (!animated && f === 1) {
+    signature();
+    const n = 7 + Math.min(16, Math.floor((p.density || 12) / 2));
+    for (let j = 0; j < n; j++) {
+      const left = w * (0.59 + (j * 0.36) / n),
+        right = left + (w * 0.27) / n;
+      line(
+        left,
+        h * 0.16,
+        right,
+        h * (0.2 + 0.49 * Math.abs(Math.cos(j * 0.36 + seed))),
+        w * 0.01,
+        blend(bg, ink, 0.2 + (0.8 * j) / n),
+      );
+    }
+    title(pad, h * 0.18, 0.49 * w, h * 0.66, S * 0.136, 2);
+    if (shot && m.shots.length > 3)
+      screenshot(w * 0.57, h * 0.36, w * 0.37, h * 0.52);
+    else text(p.brand, w * 0.59, h * 0.86, w * 0.35, S * 0.068, ink);
+    c.restore();
+    return;
+  }
+  if (!animated && f === 2) {
+    signature();
+    title(pad, h * 0.16, w - 2 * pad, h * 0.39, S * 0.115, 1);
+    line(pad, h * 0.616, w - pad, h * 0.616, 3, ink);
+    const by = p.kind === "idea" ? "EARLY CONCEPT" : "PRODUCT NOTE";
+    text(by, pad, h * 0.695, w * 0.38, S * 0.025, ink, true);
+    text(p.audience || p.brand, pad, h * 0.796, w * 0.46, S * 0.042);
+    if (shot && m.shots.length > 4)
+      screenshot(w * 0.55, h * 0.655, w * 0.39, h * 0.3);
+    else
+      for (let j = 0; j < 4; j++) {
+        const k = (j + 1) * S * 0.042;
+        c.strokeStyle = blend(ink, bg, j * 0.12);
+        c.lineWidth = S * 0.006;
+        c.beginPath();
+        c.ellipse(
+          w * 0.755,
+          h * 0.794,
+          k,
+          k * 0.54,
+          ((seed % 5) + j) * 0.5,
+          0,
+          TAU,
+        );
+        c.stroke();
+      }
+    c.restore();
+    return;
+  }
+  if (!animated && f === 3) {
+    signature();
+    const side = p.focus === "left",
+      x = side ? w * 0.55 : pad,
+      b = side ? pad : w * 0.536;
+    title(x, h * 0.22, w * 0.39, h * 0.5, S * 0.11, 0);
+    text(p.next || p.brand, x, h * 0.84, w * 0.385, S * 0.036, ink);
+    rect(b, h * 0.17, w * 0.41, h * 0.725, blend(bg, ink, 0.13), S * 0.04);
+    if (shot) screenshot(b + w * 0.012, h * 0.195, w * 0.386, h * 0.675);
+    else {
+      for (let j = 0; j < 3; j++) {
+        const y = h * (0.25 + j * 0.21);
+        rect(b + w * 0.027, y, w * 0.35, h * 0.155, bg, S * 0.023);
+        dot(b + w * 0.067, y + h * 0.077, S * 0.029, ink);
+        text(
+          p.story?.[j] || p.headlines?.[j] || p.brand,
+          b + w * 0.1,
+          y + h * 0.078,
+          w * 0.245,
+          S * 0.032,
+        );
+      }
+    }
+    c.restore();
+    return;
+  }
   if (p.reference) {
     const R = p.reference;
     const paper = contrast(bg, p.accent) > 3 ? p.accent : ink;
@@ -836,7 +919,12 @@ export function render(
         W,
         H,
       );
-    } else motif(w * 0.72, h * 0.42, S * 0.94);
+    } else
+      motif(
+        w * (p.focus === "left" ? 0.34 : p.focus === "center" ? 0.5 : 0.72),
+        h * 0.42,
+        S * 0.94,
+      );
     const g = c.createLinearGradient(0, 0, wide ? w : 0, wide ? 0 : h);
     g.addColorStop(0, bg + (wide ? "f8" : "a0"));
     g.addColorStop(0.38, bg + (wide ? "d9" : "08"));

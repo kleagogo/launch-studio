@@ -64,7 +64,7 @@ export default function Library({
       </div>
       <p>
         {active
-          ? "The first preview uses this study. Your locked choices stay in place."
+          ? "One preview uses this study. Your locked choices stay in place."
           : "Choose a study to reinterpret one direction and compare it with the other two."}
       </p>
       <details>
@@ -72,9 +72,9 @@ export default function Library({
           Browse {catalog.length} public links across {libs.length} libraries
         </summary>
         <p>
-          These are public listings and category pages. The six studies above
-          have rendering rules. Other links open at the source and may require
-          sign-in.
+          These are public listings and category pages. The six optional
+          treatments above have rendering rules. Other links open at the source
+          and may require sign-in.
         </p>
         <div className="fields">
           <input

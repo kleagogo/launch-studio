@@ -1,3 +1,10 @@
+import {
+  research as runResearch,
+  directFromResearch,
+  refresh,
+  type Feed,
+} from "./research";
+import { Evidence, SearchReport } from "./Findings";
 import Library from "./Library";
 import { applyReference, suggest, sources } from "./sources";
 import { Palette } from "./Palette";
@@ -564,6 +571,9 @@ function Pack({
           p.direction,
           p.rationale,
           p.credit,
+          p.story?.join(" → "),
+          p.method,
+          ...(p.sources || []),
           p.ground,
           p.accent,
           p.typeface,
@@ -793,6 +803,23 @@ export default function Projects() {
     [votes, vote] = useState<Record<string, number>>({}),
     [feedback, note] = useState(""),
     [status, info] = useState("");
+  const [feed, results] = useState<Feed>({ checked: [], list: [] });
+  const [loading, busy] = useState(false);
+  const pending = useRef<AbortController | null>(null);
+  function checkLibraries() {
+    if ((window as any).offlineScan && !(window as any).previewStorage) return;
+    pending.current?.abort();
+    const controller = new AbortController();
+    pending.current = controller;
+    busy(true);
+    refresh(controller.signal).then((result) => {
+      if (!controller.signal.aborted) {
+        results(result);
+        busy(false);
+      }
+    });
+  }
+  useEffect(() => () => pending.current?.abort(), []);
   const [refId, setRef] = useState("auto");
   function go(n: number) {
     jump(n);
@@ -818,6 +845,7 @@ export default function Projects() {
     go(1);
   }
   function found(p: Project) {
+    checkLibraries();
     setStage(p.stage || "company");
     set({
       ...p,
@@ -889,18 +917,30 @@ export default function Projects() {
   const recommended = suggest(p);
   const active =
     refId === "auto" ? recommended : sources.find((s) => s.id === refId);
+  const study = runResearch(
+    { ...p, screens: pins.screens ? p.screens : [] },
+    feed,
+    round,
+  );
   const ideas =
     step === 4
       ? options(p, pins, round)
           .map((v) =>
-            active && active.route === v.route
-              ? applyReference(v, active, pins)
-              : { ...v, reference: undefined, credit: undefined },
+            directFromResearch(
+              active && active.route === v.route
+                ? applyReference(v, active, pins)
+                : { ...v, reference: undefined, credit: undefined },
+              study,
+              pins,
+              refId !== "none",
+            ),
           )
           .sort(
             (a, b) =>
-              Number(!!b.reference) - Number(!!a.reference) ||
-              score(b) - score(a),
+              Number(refId !== "auto" && !!b.reference) -
+                Number(refId !== "auto" && !!a.reference) ||
+              score(b) - score(a) ||
+              study.routes[b.route].fit - study.routes[a.route].fit,
           )
       : [];
   return (
@@ -1150,6 +1190,12 @@ export default function Projects() {
               </button>
             </div>
             <p>{p.feature}</p>
+            <SearchReport
+              data={study}
+              feed={feed}
+              loading={loading}
+              update={checkLibraries}
+            />
             <Library
               board={p.board || {}}
               save={(board) => set({ ...p, board })}
@@ -1158,13 +1204,49 @@ export default function Projects() {
               change={setRef}
             />
             <div className="grid3">
-              {ideas.map((v) => {
+              {ideas.map((v, index) => {
                 const ref = v.reference ? undefined : inspiration(v);
                 return (
                   <div key={v.route} className="proposal">
+                    <small>
+                      {index === 0
+                        ? refId !== "auto" && v.reference
+                          ? "YOUR SELECTION"
+                          : "FIRST PICK"
+                        : "ALTERNATIVE " + index}
+                    </small>
                     <Poster p={v} i={0} f={0} preview />
+                    <div className="continuations">
+                      <Poster p={v} i={1} f={0} preview />
+                      <Poster p={v} i={2} f={0} preview />
+                    </div>
                     <h2>{v.direction}</h2>
                     <p>{v.rationale}</p>
+                    {index === 0 && (
+                      <p className="arc">
+                        {refId !== "auto" && v.reference
+                          ? "You chose this reference."
+                          : ideas.some((other) => score(other) < score(v))
+                            ? "Your saved preferences helped put this direction first."
+                            : v.route === 1 && pins.screens && p.screens.length
+                              ? "Your product screens can demonstrate the claim directly."
+                              : v.route === 0 && p.kind === "idea"
+                                ? "Start with a recognizable problem while the product is still an idea."
+                                : v.route === 2 && p.goal === "Test demand"
+                                  ? "A direct invitation gives you a way to test interest."
+                                  : "Strongest combined match for the brief and the visual studies."}{" "}
+                        {study.routes[v.route].risk}
+                      </p>
+                    )}
+                    <p className="arc">{v.story?.join(" → ")}</p>
+                    <details>
+                      <summary>Why these references?</summary>
+                      {study.routes[v.route].references.map((r) => (
+                        <Evidence key={r.url} v={r} />
+                      ))}
+                      <p>{v.method}</p>
+                      {index !== 0 && <p>{study.routes[v.route].risk}</p>}
+                    </details>
                     <button className="hot" onClick={() => finish(v)}>
                       Create assets for {v.brand} →
                     </button>

@@ -6,6 +6,11 @@ import patterns from "./patterns.json";
 export type Project = Plan & {
   board?: Record<string, string>;
   reference?: string;
+  focus?: string;
+  density?: number;
+  sources?: string[];
+  story?: string[];
+  method?: string;
   direction?: string;
   rationale?: string;
   artUrl?: string;

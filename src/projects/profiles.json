@@ -1,0 +1,386 @@
+{
+  "https://brandingstyleguides.com/guide/adobe-2025/": {
+    "base": "#eb0f00",
+    "accent": "#fefbfb",
+    "detail": 14,
+    "focus": "center"
+  },
+  "https://brandingstyleguides.com/guide/air-greenland-group/": {
+    "base": "#c00c27",
+    "accent": "#fdf8f9",
+    "detail": 13,
+    "focus": "center"
+  },
+  "https://brandingstyleguides.com/guide/amazon-music/": {
+    "base": "#4301ff",
+    "accent": "#f6f2fc",
+    "detail": 18,
+    "focus": "left"
+  },
+  "https://brandingstyleguides.com/guide/bumble/": {
+    "base": "#ffc72a",
+    "accent": "#91792b",
+    "detail": 3,
+    "focus": "left"
+  },
+  "https://brandingstyleguides.com/guide/burger-king/": {
+    "base": "#4e2313",
+    "accent": "#fb8b32",
+    "detail": 9,
+    "focus": "center"
+  },
+  "https://brandingstyleguides.com/guide/cal-poly-humboldt/": {
+    "base": "#029676",
+    "accent": "#b3cab0",
+    "detail": 15,
+    "focus": "left"
+  },
+  "https://brandingstyleguides.com/guide/colour-memory/": {
+    "base": "#0b0b0b",
+    "accent": "#f9f8f5",
+    "detail": 6,
+    "focus": "left"
+  },
+  "https://brandingstyleguides.com/guide/discord/": {
+    "base": "#5865f2",
+    "accent": "#f9fafe",
+    "detail": 15,
+    "focus": "left"
+  },
+  "https://brandingstyleguides.com/guide/espn-web/": {
+    "base": "#f41726",
+    "accent": "#fef3f3",
+    "detail": 9,
+    "focus": "center"
+  },
+  "https://brandingstyleguides.com/guide/farmtech/": {
+    "base": "#6b5235",
+    "accent": "#003c42",
+    "detail": 14,
+    "focus": "left"
+  },
+  "https://brandingstyleguides.com/guide/georgia-aquarium/": {
+    "base": "#1522fc",
+    "accent": "#f9f9fd",
+    "detail": 35,
+    "focus": "left"
+  },
+  "https://brandingstyleguides.com/guide/ghia/": {
+    "base": "#6a1b31",
+    "accent": "#b6d1d4",
+    "detail": 14,
+    "focus": "center"
+  },
+  "https://brandingstyleguides.com/guide/github-web/": {
+    "base": "#0f1312",
+    "accent": "#fdfdfd",
+    "detail": 10,
+    "focus": "center"
+  },
+  "https://brandingstyleguides.com/guide/ibm/": {
+    "base": "#000000",
+    "accent": "#fafafa",
+    "detail": 8,
+    "focus": "center"
+  },
+  "https://brandingstyleguides.com/guide/meevaa-foods/": {
+    "base": "#df2d1b",
+    "accent": "#fff7e5",
+    "detail": 31,
+    "focus": "center"
+  },
+  "https://brandingstyleguides.com/guide/nasa-web/": {
+    "base": "#000000",
+    "accent": "#f9fafa",
+    "detail": 14,
+    "focus": "center"
+  },
+  "https://brandingstyleguides.com/guide/standard-bank/": {
+    "base": "#0339b1",
+    "accent": "#fafbfd",
+    "detail": 16,
+    "focus": "center"
+  },
+  "https://brandingstyleguides.com/guide/tetris/": {
+    "base": "#fefefe",
+    "accent": "#ba3312",
+    "detail": 17,
+    "focus": "center"
+  },
+  "https://brandingstyleguides.com/guide/the-guardian/": {
+    "base": "#062961",
+    "accent": "#f9fafb",
+    "detail": 14,
+    "focus": "center"
+  },
+  "https://brandingstyleguides.com/guide/translink/": {
+    "base": "#02174c",
+    "accent": "#d1d2c8",
+    "detail": 27,
+    "focus": "center"
+  },
+  "https://brandingstyleguides.com/guide/trustpilot-web/": {
+    "base": "#ffffff",
+    "accent": "#04da8d",
+    "detail": 5,
+    "focus": "center"
+  },
+  "https://www.curated.design/sites/s/190825/": {
+    "base": "#f8f8f7",
+    "accent": "#6f6f6f",
+    "detail": 9,
+    "focus": "center"
+  },
+  "https://www.curated.design/sites/s/202558/": {
+    "base": "#fcfcfc",
+    "accent": "#30312a",
+    "detail": 23,
+    "focus": "center"
+  },
+  "https://www.curated.design/sites/s/261267/": {
+    "base": "#f7f7f7",
+    "accent": "#323130",
+    "detail": 25,
+    "focus": "center"
+  },
+  "https://www.curated.design/sites/s/281835/": {
+    "base": "#ddd6d8",
+    "accent": "#6d5051",
+    "detail": 6,
+    "focus": "center"
+  },
+  "https://www.curated.design/sites/s/281836/": {
+    "base": "#0d0e0d",
+    "accent": "#fefefe",
+    "detail": 8,
+    "focus": "center"
+  },
+  "https://www.curated.design/sites/s/287717/": {
+    "base": "#1c130f",
+    "accent": "#ecebe8",
+    "detail": 14,
+    "focus": "left"
+  },
+  "https://www.curated.design/sites/s/293600/": {
+    "base": "#faf9f8",
+    "accent": "#999897",
+    "detail": 6,
+    "focus": "center"
+  },
+  "https://www.curated.design/sites/s/302427/": {
+    "base": "#cac8c5",
+    "accent": "#110f0d",
+    "detail": 12,
+    "focus": "center"
+  },
+  "https://www.curated.design/sites/s/302428/": {
+    "base": "#776852",
+    "accent": "#29190f",
+    "detail": 6,
+    "focus": "center"
+  },
+  "https://www.curated.design/sites/s/302429/": {
+    "base": "#fbfafe",
+    "accent": "#070705",
+    "detail": 24,
+    "focus": "center"
+  },
+  "https://www.curated.design/sites/s/302430/": {
+    "base": "#7294d3",
+    "accent": "#2e2e2e",
+    "detail": 8,
+    "focus": "center"
+  },
+  "https://www.designspells.com/spells/bookmark-sheet-transitions-in-x": {
+    "base": "#0c1d2a",
+    "accent": "#f6f7f8",
+    "detail": 10,
+    "focus": "center"
+  },
+  "https://www.designspells.com/spells/effort-picker-animations-in-gentler-streak": {
+    "base": "#e86749",
+    "accent": "#e8e4e5",
+    "detail": 0,
+    "focus": "left"
+  },
+  "https://www.designspells.com/spells/fully-functional-ipod-on-apple-music-s-404-page": {
+    "base": "#1c1b1b",
+    "accent": "#e5e7ea",
+    "detail": 5,
+    "focus": "left"
+  },
+  "https://www.designspells.com/spells/ghost-pass-animation-on-aave": {
+    "base": "#0e0d15",
+    "accent": "#44424d",
+    "detail": 0,
+    "focus": "left"
+  },
+  "https://www.designspells.com/spells/skeuomorphic-traditional-tear-off-calendar-in-chengyu-calendar": {
+    "base": "#84030e",
+    "accent": "#ebcfcb",
+    "detail": 1,
+    "focus": "center"
+  },
+  "https://www.designspells.com/spells/smooth-sheet-transitions-in-sudoku-a-day": {
+    "base": "#fac70c",
+    "accent": "#f3f4f1",
+    "detail": 0,
+    "focus": "left"
+  },
+  "https://www.designspells.com/spells/super-like-animation-when-holding-down-the-like-button-on-instagram": {
+    "base": "#0f1114",
+    "accent": "#e8eaef",
+    "detail": 1,
+    "focus": "center"
+  },
+  "https://www.designspells.com/spells/swipe-and-hold-to-view-tab-history-and-navigate-back-on-dia": {
+    "base": "#f7f7f7",
+    "accent": "#52308e",
+    "detail": 1,
+    "focus": "right"
+  },
+  "https://www.designspells.com/spells/what-s-new-flow-in-notion-calendar": {
+    "base": "#071019",
+    "accent": "#f9fafc",
+    "detail": 7,
+    "focus": "center"
+  },
+  "https://www.designsystemhunt.com/ds/Blueprint": {
+    "base": "#102952",
+    "accent": "#a8b5c8",
+    "detail": 5,
+    "focus": "center"
+  },
+  "https://www.designsystemhunt.com/ds/Canva-App-UI-Kit": {
+    "base": "#0fadd3",
+    "accent": "#f8fafe",
+    "detail": 22,
+    "focus": "center"
+  },
+  "https://www.designsystemhunt.com/ds/Cloudscape": {
+    "base": "#010716",
+    "accent": "#a9abb0",
+    "detail": 15,
+    "focus": "center"
+  },
+  "https://www.designsystemhunt.com/ds/Fluent-2": {
+    "base": "#ece9ee",
+    "accent": "#ea93ae",
+    "detail": 2,
+    "focus": "center"
+  },
+  "https://www.designsystemhunt.com/ds/Helios": {
+    "base": "#04050d",
+    "accent": "#58a9f2",
+    "detail": 13,
+    "focus": "left"
+  },
+  "https://www.designsystemhunt.com/ds/Intergalactic": {
+    "base": "#fcfcfd",
+    "accent": "#8c50ef",
+    "detail": 12,
+    "focus": "left"
+  },
+  "https://www.designsystemhunt.com/ds/Porsche-Design-System-v3": {
+    "base": "#faf8fc",
+    "accent": "#0d0d10",
+    "detail": 17,
+    "focus": "right"
+  },
+  "https://www.designsystemhunt.com/ds/Wedges": {
+    "base": "#f7f8f8",
+    "accent": "#181817",
+    "detail": 17,
+    "focus": "center"
+  },
+  "https://www.designsystemhunt.com/ds/Wired-Elements": {
+    "base": "#f2e6f5",
+    "accent": "#524e53",
+    "detail": 17,
+    "focus": "right"
+  },
+  "https://www.rebrand.gallery/rebrand/caixa": {
+    "base": "#0033fe",
+    "accent": "#fe8d0b",
+    "detail": 10,
+    "focus": "center"
+  },
+  "https://www.rebrand.gallery/rebrand/docker": {
+    "base": "#d0adce",
+    "accent": "#7271ee",
+    "detail": 3,
+    "focus": "left"
+  },
+  "https://www.rebrand.gallery/rebrand/google-ai-era": {
+    "base": "#010202",
+    "accent": "#245a8f",
+    "detail": 4,
+    "focus": "center"
+  },
+  "https://www.rebrand.gallery/rebrand/helloasso": {
+    "base": "#efeef2",
+    "accent": "#060809",
+    "detail": 29,
+    "focus": "left"
+  },
+  "https://www.rebrand.gallery/rebrand/linda-hall": {
+    "base": "#79cf3a",
+    "accent": "#15110a",
+    "detail": 30,
+    "focus": "center"
+  },
+  "https://www.rebrand.gallery/rebrand/lululemon": {
+    "base": "#100a0d",
+    "accent": "#f7f7f4",
+    "detail": 48,
+    "focus": "center"
+  },
+  "https://www.rebrand.gallery/rebrand/mecha": {
+    "base": "#cbccd3",
+    "accent": "#3c444d",
+    "detail": 17,
+    "focus": "left"
+  },
+  "https://www.rebrand.gallery/rebrand/owner": {
+    "base": "#050a06",
+    "accent": "#cdc8c4",
+    "detail": 14,
+    "focus": "center"
+  },
+  "https://www.rebrand.gallery/rebrand/remote": {
+    "base": "#aaf9fd",
+    "accent": "#023473",
+    "detail": 7,
+    "focus": "center"
+  },
+  "https://www.rebrand.gallery/rebrand/tabbbb": {
+    "base": "#fbeea7",
+    "accent": "#2a5115",
+    "detail": 26,
+    "focus": "center"
+  },
+  "https://www.rebrand.gallery/rebrand/trust-2026": {
+    "base": "#001de3",
+    "accent": "#fbfbfc",
+    "detail": 2,
+    "focus": "center"
+  },
+  "https://www.rebrand.gallery/rebrand/visa-2026": {
+    "base": "#d8d3cd",
+    "accent": "#0a1214",
+    "detail": 38,
+    "focus": "right"
+  },
+  "https://www.saasframe.io/saas/figma": {
+    "base": "#000000",
+    "accent": "#1bc4ff",
+    "detail": 5,
+    "focus": "center"
+  },
+  "https://www.saasframe.io/saas/mailchimp": {
+    "base": "#ffe204",
+    "accent": "#030301",
+    "detail": 24,
+    "focus": "center"
+  }
+}

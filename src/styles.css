@@ -971,3 +971,53 @@
 .flow .sourceRow small {
   margin-left: auto;
 }
+.flow .continuations {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.flow .proposal > small {
+  display: block;
+  color: #716955;
+  margin-bottom: 12px;
+}
+.flow .proposal:first-child > small {
+  color: #bb380d;
+  font-weight: bold;
+}
+.flow .sourceProof {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.flow .sourceProof small {
+  display: block;
+  margin: 6px 0;
+  letter-spacing: 0.03em;
+}
+.flow .sourceProof a {
+  text-decoration: underline;
+}
+.flow .sourceProof .bar span {
+  height: 20px;
+  width: 28px;
+  border-radius: 4px;
+  border: 1px solid #0002;
+}
+.flow .sourceProof .bar {
+  font-size: 12px;
+}
+.flow .searchReport .grid3 {
+  max-height: 420px;
+  overflow: auto;
+  gap: 10px;
+}
+.flow .desk .proposal details p,
+.flow .desk .proposal .arc {
+  min-height: 0;
+}
+.flow .desk .proposal .arc {
+  color: #37352e;
+  font-size: 14px;
+}
