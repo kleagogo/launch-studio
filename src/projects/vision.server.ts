@@ -1,15 +1,28 @@
 import { available, authorized, direct } from "./creative.server";
 import { getSql } from "../lib/db";
-export function status() {
+function loopback(request: Request) {
+  const host = request.headers.get("host");
+  return (
+    process.env.STUDIO_LOCAL_TRIAL === "1" &&
+    !process.env.VERCEL &&
+    (host === "127.0.0.1:4188" || host === "localhost:4188") &&
+    request.headers.get("sec-fetch-site") === "same-origin"
+  );
+}
+export function status({ request }: { request: Request }) {
   return Response.json(
-    { available: available() },
+    { available: available(), local: loopback(request) },
     { headers: { "Cache-Control": "no-store" } },
   );
 }
 export async function handle(request: Request) {
   if (!available())
     return Response.json({ error: "AI disabled." }, { status: 503 });
-  if (!authorized(request.headers.get("authorization")))
+  const local =
+    loopback(request) &&
+    request.headers.get("origin") === "http://" + request.headers.get("host") &&
+    request.headers.get("x-studio-action") === "directions";
+  if (!local && !authorized(request.headers.get("authorization")))
     return Response.json(
       { error: "Check your studio access token." },
       { status: 401 },

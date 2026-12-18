@@ -122,7 +122,7 @@ function Import({
           !text &&
           !(form.get("page") as File).size
         ) {
-          set(data.errors.join(" ") || "Paste the website text to continue.");
+          set(data.errors.join(" ") || "Check the website address and try again.");
           return;
         }
       }
@@ -254,97 +254,49 @@ function Import({
       if (logo.size) item.logo = await read(logo);
       add(item);
     } catch {
-      set("Could not read the source. Try pasted copy or saved HTML.");
+      set("Could not read this website. Check the URL and try again.");
     }
   }
   return (
     <form
+      className="urlOnly"
       onSubmit={(e) => {
         e.preventDefault();
-        void submit(new FormData(e.currentTarget));
+        const form = new FormData(e.currentTarget);
+        const value = String(form.get("site")).trim();
+        try {
+          const u = new URL(
+            /^https?:\/\//i.test(value) ? value : "https://" + value,
+          );
+          if (!u.hostname.includes(".") || u.username || u.password)
+            throw Error();
+          form.set("site", u.href);
+        } catch {
+          set("Enter a public website like pitho.io.");
+          return;
+        }
+        form.set("kind", "product");
+        form.set("reader", "on");
+        form.set("goal", "Launch a product");
+        form.set("page", new File([], ""));
+        form.set("logo", new File([], ""));
+        void submit(form);
       }}
     >
-      <h1>
-        {stage === "solo"
-          ? "What are you building?"
-          : "What are you launching?"}
-      </h1>
-      <p>
-        {stage === "solo"
-          ? "Start with a sentence, a public link or a repository. No brand needed."
-          : "Import your existing brand. Describe the specific feature or release in your notes."}
-      </p>
-      <div className="fields">
-        <label>
-          Product maturity
-          <select
-            name="kind"
-            defaultValue={stage === "solo" ? "idea" : "product"}
-          >
-            <option value="idea">Early idea / pre-launch</option>
-            <option value="product">Live product</option>
-          </select>
-        </label>
-        <label>
-          Campaign goal
-          <select name="goal">
-            <option value="">Recommend based on stage</option>
-            {[
-              "Test demand",
-              "Find early users",
-              "Launch a product",
-              "Announce a feature",
-              "Drive adoption",
-            ].map((g) => (
-              <option key={g}>{g}</option>
-            ))}
-          </select>
-        </label>
-        {typeof window !== "undefined" && (window as any).offlineScan && (
-          <label>
-            Website access{" "}
-            <span>
-              <input type="checkbox" name="reader" defaultChecked /> Use Jina
-              Reader for public URLs. Only the URL is shared. Pitho and 10X.ing
-              use saved pages.
-            </span>
-          </label>
-        )}
-        <label>
-          Project name
-          <input name="name" placeholder="Optional" />
-        </label>
-        <label>
-          Website
-          <input name="site" placeholder="example.com" />
-        </label>
-        <label>
-          Public GitHub repo
-          <input name="repo" placeholder="owner/repo" />
-        </label>
-        <label>
-          Idea, website text or release notes
-          <textarea name="copy" />
-        </label>
-        <label>
-          Saved website
-          <input name="page" type="file" accept=".html,.htm" />
-        </label>
-        <label>
-          Logo · optional
-          <input type="file" name="logo" accept="image/*" />
-        </label>
-        <label>
-          Product views · up to three
-          <input type="file" name="screens" accept="image/*" multiple />
-        </label>
-      </div>
-      <div className="bar">
-        <button className="hot" disabled={message === "Reading sources…"}>
-          Review findings →
+      <div>
+        <input
+          name="site"
+          aria-label="Website"
+          placeholder="Paste your website"
+          autoComplete="url"
+          inputMode="url"
+          required
+        />
+        <button type="submit" disabled={message === "Reading sources…"}>
+          Show 3 directions →
         </button>
-        <p role="status">{message}</p>
       </div>
+      <small role="status">{message}</small>
     </form>
   );
 }
@@ -759,545 +711,66 @@ const labels: Record<string, string> = {
   metric: "Verified number with context",
 };
 export default function Projects() {
-  const [step, jump] = useState(0),
-    [stage, setStage] = useState<Stage>("solo"),
-    [brief, set] = useState<Project>(sample),
-    [pins, pin] = useState<Pins>({}),
-    [round, reroll] = useState(0),
-    [chosen, pick] = useState<Project>(),
-    [history, save] = useState<Project[]>([]),
-    [votes, vote] = useState<Record<string, number>>({}),
-    [feedback, note] = useState(""),
-    [status, info] = useState("");
-  const [feed, results] = useState<Feed>({ checked: [], list: [] });
-  const [loading, busy] = useState(false);
-  const pending = useRef<AbortController | null>(null);
-  function checkLibraries() {
-    if ((window as any).offlineScan && !(window as any).previewStorage) return;
-    pending.current?.abort();
-    const controller = new AbortController();
-    pending.current = controller;
-    busy(true);
-    refresh(controller.signal).then((result) => {
-      if (!controller.signal.aborted) {
-        results(result);
-        busy(false);
-      }
-    });
-  }
-  useEffect(() => () => pending.current?.abort(), []);
-  const [refId, setRef] = useState("auto");
-  function go(n: number) {
-    jump(n);
-    window.scrollTo(0, 0);
-  }
+  const [brief, set] = useState<Project>(),
+    [paid, enable] = useState(false);
+  const feed: Feed = { checked: [], list: [] };
   useEffect(() => {
-    const w = window as any;
-    try {
-      vote(JSON.parse(localStorage.getItem("launchTaste3") || "{}"));
-      if (!w.offlineScan)
-        save(JSON.parse(localStorage.getItem("launchSaved3") || "[]"));
-    } catch {}
+    if ((window as any).offlineScan) return;
+    fetch("/api/vision", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((v) => enable(!!v.available && !!v.local))
+      .catch(() => {});
   }, []);
-  function rate(route: number, n: number) {
-    const v = { ...votes, [route]: (votes[route] || 0) + n };
-    vote(v);
-    try {
-      localStorage.setItem("launchTaste3", JSON.stringify(v));
-    } catch {}
-  }
-  function start(v: Stage) {
-    setStage(v);
-    go(1);
-  }
-  function found(p: Project) {
-    checkLibraries();
-    setStage(p.stage || "company");
-    set({
-      ...p,
-      stage: p.stage || "company",
-      goal: p.goal || "Drive adoption",
-      typeface: /mono/i.test(p.sourceFont || "")
-        ? "monospace"
-        : /^(georgia|times|serif)/i.test(p.sourceFont || "")
-          ? "Georgia"
-          : "Onest",
-    });
-    pin({
-      brand: !!p.brand,
-      logo: !!p.logo,
-      screens: !!p.screens.length,
-      accent: p.stage !== "solo" && !!p.evidenceColors?.length,
-      ground: p.stage !== "solo" && !!p.evidenceColors?.length,
-    });
-    pick(undefined);
-    reroll(0);
-    setRef(p.reference || "auto");
-    note("");
-    go(2);
-  }
-  const p = brief;
-  function finish(v: Project) {
-    const next = { ...v, feedback };
-    pick(next);
-    const entries = [next, ...history].slice(0, 10);
-    save(entries);
-    if (!(window as any).offlineScan)
-      try {
-        localStorage.setItem("launchSaved3", JSON.stringify(entries));
-      } catch {
-        info("Browser storage full. New campaigns will stay in this tab.");
-      }
-    go(5);
-  }
-  const [style, train] = useState<Record<string, number>>({});
-  useEffect(() => {
-    try {
-      train(JSON.parse(localStorage.getItem("launch-features-v1") || "{}"));
-    } catch {}
-  }, []);
-  function remember(v: Project, key: string, n: number) {
-    const value =
-      key === "type"
-        ? v.typeface
-        : key === "palette"
-          ? v.ground + v.accent
-          : key === "pace"
-            ? String(v.route)
-            : String(v.route);
-    const id = key + "-" + value;
-    const next = { ...style, [id]: (style[id] || 0) + n };
-    train(next);
-    try {
-      localStorage.setItem("launch-features-v1", JSON.stringify(next));
-    } catch {}
-  }
-  function score(v: Project) {
-    return (
-      (votes[v.route] || 0) +
-      (style["type-" + v.typeface] || 0) +
-      (style["palette-" + v.ground + v.accent] || 0) +
-      (style["pace-" + v.route] || 0)
-    );
-  }
-  const recommended = suggest(p);
-  const active =
-    refId === "auto" ? recommended : sources.find((s) => s.id === refId);
-  const study = runResearch(
-    { ...p, screens: pins.screens ? p.screens : [] },
-    feed,
-    round,
-  );
+  const pins = { brand: true, logo: true, screens: true };
+  const study = brief && runResearch(brief, feed, 0);
   const ideas =
-    step === 4
-      ? options(p, pins, round)
-          .map((v) =>
-            directFromResearch(
-              active && active.route === v.route
-                ? applyReference(v, active, pins)
-                : { ...v, reference: undefined, credit: undefined },
-              study,
-              pins,
-              refId !== "none",
-            ),
-          )
-          .sort(
-            (a, b) =>
-              Number(refId !== "auto" && !!b.reference) -
-                Number(refId !== "auto" && !!a.reference) ||
-              score(b) - score(a) ||
-              study.routes[b.route].fit - study.routes[a.route].fit,
-          )
+    brief && study
+      ? options(brief, pins, 0).map((v) =>
+          directFromResearch(v, study, pins, true),
+        )
       : [];
   return (
-    <main className="studio flow">
-      <header>
-        <button className="word" onClick={() => go(0)}>
-          <Asterisk />
-          Launch Studio
-        </button>
-        <div className="steps">
-          {pathLabels.map((s, j) => (
-            <button
-              key={s}
-              disabled={j > step}
-              aria-current={j === step ? "step" : undefined}
-              onClick={() => go(j)}
-            >
-              {j + 1} {s}
-            </button>
-          ))}
-        </div>
-        {!!step && <button onClick={() => go(0)}>+ New project</button>}
-      </header>
-      <div className="desk">
-        {status && <p>{status}</p>}
-        {step !== 0 && (
-          <button className="back" onClick={() => go(step - 1)}>
-            <ArrowLeft size={15} />
-            {pathLabels[step - 1]}
+    <main className="simpleStudio">
+      <div className="simpleWord">
+        <Asterisk size={28} />
+        Launch Studio
+      </div>
+      {!brief ? (
+        <section>
+          <h1>Find your brand direction</h1>
+          <Import stage="company" add={set} />
+          {paid && <small>Uses up to 7 paid OpenAI requests.</small>}
+        </section>
+      ) : (
+        <div className="simpleResults">
+          <button className="backSite" onClick={() => set(undefined)}>
+            ← New website
           </button>
-        )}
-        {step === 0 && (
-          <>
-            <div className="intro">
-              <small>01 / START A CAMPAIGN</small>
-              <h1>What are you launching?</h1>
-              <p>
-                Bring a rough idea or an existing brand. Review the brief,
-                choose a direction and create your campaign.
-              </p>
-            </div>
-            <div className="paths">
-              {(["solo", "company"] as const).map((s, j) => (
-                <button key={s} onClick={() => start(s)}>
-                  <span className="symbol">{j ? "✳" : "✺"}</span>
-                  <span>
-                    {j ? "An established brand" : "A solo project"}
-                    <em>
-                      {j
-                        ? "Start from your product, brand assets and release notes."
-                        : "Start with an idea, a prototype or your first live product."}
-                    </em>
-                  </span>
-                  <ArrowUpRight />
-                </button>
-              ))}
-            </div>
-            <div className="bar">
-              <b>Try a sample</b>
-              <button onClick={() => found(garden)}>Plant care idea</button>
-              <button
-                onClick={() =>
-                  found({
-                    ...sample,
-                    evidenceColors: ["#ffffff", "#0a0a0a", "#a64826"],
-                  })
-                }
-              >
-                10X.ing
-              </button>
-              <button
-                onClick={() =>
-                  found({
-                    ...example,
-                    evidenceColors: [example.ground, example.accent],
-                  })
-                }
-              >
-                Pitho
-              </button>
-            </div>
-            {!!history.length && (
-              <>
-                <h2>Recent campaigns</h2>
-                <div className="bar">
-                  {history.map((v, k) => (
-                    <button
-                      key={k}
-                      onClick={() => {
-                        found(v);
-                        pick(v);
-                        go(5);
-                      }}
-                    >
-                      {v.brand} · {v.direction}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </>
-        )}
-        {step === 1 && <Import stage={stage} add={found} />}
-        {step === 2 && (
-          <>
-            <h1>Here’s what we found</h1>
-            <p>
-              {stage === "solo" ? "Solo project" : "Established brand"} ·{" "}
-              {p.kind === "idea" ? "Early idea" : "Live product"} · These are
-              editable interpretations. Correct anything that doesn’t fit.
-            </p>
-            <details>
-              <summary>Source evidence</summary>
-              <pre>{p.notes || p.evidence || p.feature}</pre>
-            </details>
-            <div className="fields">
-              {Object.entries(labels).map(([k, label]) => (
-                <label key={k}>
-                  {label}
-                  <textarea
-                    rows={2}
-                    placeholder={
-                      k === "brand"
-                        ? "Leave blank to explore names"
-                        : "Optional"
-                    }
-                    value={String(p[k as keyof Project] || "")}
-                    onChange={(e) => set({ ...p, [k]: e.target.value })}
-                  />
-                </label>
-              ))}
-            </div>
-            <div className="bar">
-              {p.evidenceColors?.length
-                ? "Detected palette"
-                : "Suggested palette"}
-              {[
-                ...new Set([...(p.evidenceColors || []), p.ground, p.accent]),
-              ].map((c) => (
-                <span className="chip" key={c}>
-                  <i style={{ background: c }} />
-                  {c}
-                </span>
-              ))}
-              {p.sourceFont && <span>{p.sourceFont}</span>}
-            </div>
-            <div className="bar">
-              <button
-                className="hot"
-                disabled={!p.feature.trim()}
-                onClick={() => go(3)}
-              >
-                I agree with this brief →
-              </button>
-              <button onClick={() => go(1)}>Change source</button>
-            </div>
-          </>
-        )}
-        {step === 3 && (
-          <>
-            <h1>What should stay?</h1>
-            <p>
-              Keep only what feels essential. Your product, audience and
-              campaign goal always guide the work.
-            </p>
-            <div className="bar">
-              <button onClick={() => pin({})}>
-                Keep nothing · explore freely
-              </button>
-              <button
-                onClick={() =>
-                  pin(
-                    Object.fromEntries(
-                      Object.keys(locks).map((k) => [
-                        k,
-                        !!(k === "screens"
-                          ? p.screens.length
-                          : p[k as keyof Project]),
-                      ]),
-                    ),
-                  )
-                }
-              >
-                Keep all available
-              </button>
-            </div>
-            <Palette
-              apply={(ground, accent) => {
-                set({ ...p, ground, accent });
-                pin({ ...pins, ground: true, accent: true });
-              }}
-            />
-            <div className="locks">
-              {Object.entries(locks).map(([k, s]) => {
-                const value =
-                  k === "screens"
-                    ? p.screens.length + " supplied"
-                    : k === "logo"
-                      ? p.logo
-                        ? "Supplied"
-                        : ""
-                      : String(p[k as keyof Project] || "");
-                const available =
-                  k === "screens" ? !!p.screens.length : !!value;
-                return (
-                  <button
-                    key={k}
-                    disabled={!available}
-                    aria-pressed={!!pins[k]}
-                    onClick={() => pin({ ...pins, [k]: !pins[k] })}
-                  >
-                    <span>
-                      {s}
-                      <em>{available ? value : "Not supplied"}</em>
-                    </span>
-                    {pins[k] && <Check size={19} />}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="bar">
-              {(["ground", "accent"] as const).map((k) => (
-                <label key={k}>
-                  {k}{" "}
-                  <input
-                    type="color"
-                    value={p[k]}
-                    onChange={(e) => {
-                      set({ ...p, [k]: e.target.value });
-                      pin({ ...pins, [k]: true });
-                    }}
-                  />
-                </label>
-              ))}
-            </div>
-            <button className="hot" onClick={() => go(4)}>
-              Explore directions →
-            </button>
-          </>
-        )}
-        {step === 4 && (
-          <>
-            <div className="bar">
-              <h1>Choose a direction</h1>
-              <button onClick={() => reroll(round + 1)}>
-                Explore another set ↻
-              </button>
-            </div>
-            <p>{p.feature}</p>
+          <h1>{brief.brand}</h1>
+          {paid ? (
             <Agency
-              key={round + refId}
-              brief={{ ...p, feedback }}
+              brief={brief}
               ideas={ideas}
               locked={pins}
-              refs={ideas.map((v) => study.routes[v.route].references[0].url)}
-              finish={finish}
+              refs={ideas.map((v) => study!.routes[v.route].references[0].url)}
+              finish={() => {}}
             />
-            <h2>Local studies and references</h2>
-            <SearchReport
-              data={study}
-              feed={feed}
-              loading={loading}
-              update={checkLibraries}
-            />
-            <Library
-              board={p.board || {}}
-              save={(board) => set({ ...p, board })}
-              suggested={recommended}
-              active={active}
-              change={setRef}
-            />
-            <Vision
-              key={JSON.stringify([
-                round,
-                refId,
-                ideas.map((v) => v.direction),
-              ])}
-              planning
-              p={p}
-              refs={ideas.map((v) => study.routes[v.route].references[0].url)}
-            />
-            <div className="grid3">
-              {ideas.map((v, index) => {
-                const ref = v.reference ? undefined : inspiration(v);
-                return (
-                  <div key={v.route} className="proposal">
-                    <small>
-                      {index === 0
-                        ? refId !== "auto" && v.reference
-                          ? "YOUR SELECTION"
-                          : "FIRST PICK"
-                        : "ALTERNATIVE " + index}
-                    </small>
+          ) : (
+            <>
+              <small>Local previews · AI is offline</small>
+              <div className="threeCards">
+                {ideas.map((v) => (
+                  <article key={v.route}>
                     <Poster p={v} i={0} f={0} preview />
-                    <div className="continuations">
-                      <Poster p={v} i={1} f={0} preview />
-                      <Poster p={v} i={2} f={0} preview />
-                    </div>
                     <h2>{v.direction}</h2>
                     <p>{v.rationale}</p>
-                    {index === 0 && (
-                      <p className="arc">
-                        {refId !== "auto" && v.reference
-                          ? "You chose this reference."
-                          : ideas.some((other) => score(other) < score(v))
-                            ? "Your saved preferences helped put this direction first."
-                            : v.route === 1 && pins.screens && p.screens.length
-                              ? "Your product screens can demonstrate the claim directly."
-                              : v.route === 0 && p.kind === "idea"
-                                ? "Start with a recognizable problem while the product is still an idea."
-                                : v.route === 2 && p.goal === "Test demand"
-                                  ? "A direct invitation gives you a way to test interest."
-                                  : "Strongest combined match for the brief and the visual studies."}{" "}
-                        {study.routes[v.route].risk}
-                      </p>
-                    )}
-                    <p className="arc">{v.story?.join(" → ")}</p>
-                    <details>
-                      <summary>Why these references?</summary>
-                      {study.routes[v.route].references.map((r) => (
-                        <Evidence key={r.url} v={r} />
-                      ))}
-                      <p>{v.method}</p>
-                      {index !== 0 && <p>{study.routes[v.route].risk}</p>}
-                    </details>
-                    <button className="hot" onClick={() => finish(v)}>
-                      Create assets for {v.brand} →
-                    </button>
-                    <div className="bar">
-                      <button onClick={() => rate(v.route, 1)}>
-                        More like this
-                      </button>
-                      <button onClick={() => rate(v.route, -1)}>Less</button>
-                      <small>{votes[v.route] || 0}</small>
-                    </div>
-                    <details>
-                      <summary>Teach my preferences</summary>
-                      {["type", "palette", "pace"].map((key) => (
-                        <div className="bar" key={key}>
-                          {key}
-                          <button onClick={() => remember(v, key, 1)}>
-                            Prefer
-                          </button>
-                          <button onClick={() => remember(v, key, -1)}>
-                            Avoid
-                          </button>
-                        </div>
-                      ))}
-                      <p>Ranking weight {score(v)} · stored in this browser</p>
-                    </details>
-                    {ref && (
-                      <details>
-                        <summary>Design reference</summary>
-                        <a href={ref.source} target="_blank" rel="noreferrer">
-                          {ref.name} ↗
-                        </a>
-
-                        <p>{ref.lesson}</p>
-                        <p>{ref.avoid}</p>
-                      </details>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            <label>
-              What feels right or wrong? Save a note with this campaign.
-              <textarea
-                value={feedback}
-                onChange={(e) => note(e.target.value)}
-              />
-            </label>
-          </>
-        )}
-        {step === 5 && chosen && (
-          <Pack
-            item={chosen}
-            update={(v) => {
-              pick(v);
-              const next = history.map((x) => (x === chosen ? v : x));
-              save(next);
-              if (!(window as any).offlineScan)
-                try {
-                  localStorage.setItem("launchSaved3", JSON.stringify(next));
-                } catch {
-                  info("Changes stay in this tab.");
-                }
-            }}
-          />
-        )}
-      </div>
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
     </main>
   );
 }

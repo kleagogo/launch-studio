@@ -35,9 +35,7 @@ export function Agency({
   finish: (p: Project) => void;
   locked: Record<string, boolean>;
 }) {
-  const [active, enable] = useState(false),
-    [token, key] = useState(""),
-    [status, say] = useState(""),
+  const [status, say] = useState(""),
     [busy, wait] = useState(false),
     [cards, set] = useState<Card[]>([]),
     [analysis, describe] = useState(""),
@@ -45,24 +43,20 @@ export function Agency({
   const cache = useRef(new Map<string, string>());
   const control = useRef<AbortController | null>(null);
   useEffect(() => {
-    if (!(window as any).offlineScan)
-      fetch("/api/vision", { cache: "no-store" })
-        .then((r) => r.json())
-        .then((v) => enable(v.available))
-        .catch(() => {});
-    return () => control.current?.abort();
+    const timer = setTimeout(() => void run(), 0);
+    return () => {
+      clearTimeout(timer);
+      control.current?.abort();
+    };
   }, []);
-  if (!active) return null;
   async function run(chosen?: Card) {
     const controller = new AbortController();
     control.current = controller;
     wait(true);
     try {
-      const list = Array.from(
-        document.querySelectorAll<HTMLCanvasElement>(".proposal canvas"),
-      );
-      if (list.length !== 9 || list.some((c) => !c.dataset.ready))
-        throw Error("Wait for all nine previews to load.");
+      say("Reading the product and its audience…");
+      const list = (await Promise.all(ideas.map((p) => draw(p, 3)))).flat();
+      if (controller.signal.aborted) return;
       const initial = sheet(list);
       const { brand, feature, result, audience, problem } = brief;
       async function call(task: string, notes: string, image = initial) {
@@ -71,7 +65,7 @@ export function Agency({
           signal: controller.signal,
           redirect: "error",
           headers: {
-            Authorization: "Bearer " + token.trim(),
+            "X-Studio-Action": "directions",
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
@@ -206,7 +200,7 @@ export function Agency({
         set(samples);
         const reviews = await verdict(covers);
         set(samples.map((v, i) => ({ ...v, review: reviews[i] })));
-        say("Choose a concept to produce all 12 posts.");
+        say("");
       } else {
         const { project, idea } = chosen;
         say("Writing channel-specific stories and planning each scene…");
@@ -272,52 +266,14 @@ export function Agency({
     }
   }
   return (
-    <section className="agency">
-      <h2>AI brand studio</h2>
-      <p>
-        Three original concepts use 7 paid OpenAI calls. Choosing one starts
-        production and review with up to 17 more calls. Your brief, rendered
-        previews and selected public references go to OpenAI.
-      </p>
-      <div className="bar">
-        <input
-          type="password"
-          autoComplete="off"
-          placeholder="Studio token from Terminal"
-          value={token}
-          onChange={(e) => key(e.target.value)}
-        />
-        {busy ? (
-          <button onClick={() => control.current?.abort()}>Stop</button>
-        ) : (
-          <button
-            className="hot"
-            disabled={token.trim().length < 32}
-            onClick={() => run()}
-          >
-            Generate three visual directions
-          </button>
-        )}
-      </div>
+    <section>
       <p role="status">{status}</p>
-      <p>{analysis}</p>
-      {sources.map((s, i) => (
-        <a key={s} href={s} target="_blank" rel="noreferrer">
-          Reference {i + 1} ↗{" "}
-        </a>
-      ))}
-      <div className="grid3">
+      <div className="threeCards">
         {cards.map((v, i) => (
           <article key={i}>
             <img src={v.preview} alt={v.idea.headline} />
-            <h3>{v.idea.name}</h3>
+            <h2>{v.idea.name}</h2>
             <p>{v.idea.reason}</p>
-            <p>
-              {v.review.score}/100 · {v.review.fix}
-            </p>
-            <button disabled={busy} onClick={() => run(v)}>
-              Produce campaign →
-            </button>
           </article>
         ))}
       </div>
