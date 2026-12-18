@@ -1,0 +1,100 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import sharp from "sharp";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  authorized,
+  reserve,
+  direct,
+} from "../src/projects/creative.server.ts";
+import links from "../src/projects/thumbnails.json" with { type: "json" };
+test("atomic local trial survives concurrent calls", async () => {
+  delete process.env.DATABASE_URL;
+  delete process.env.VERCEL;
+  process.env.STUDIO_LOCAL_TRIAL = "1";
+  const dir = await mkdtemp(join(tmpdir(), "studio-"));
+  const calls = await Promise.all(
+    Array.from({ length: 30 }, () => reserve(null, dir)),
+  );
+  assert.equal(calls.filter(Boolean).length, 25);
+  assert.equal(await reserve(null, dir), false);
+});
+test("review and directions use only the vision API and approved sources", async (t) => {
+  Object.assign(process.env, {
+    DATABASE_URL: "mock",
+    LAUNCH_STUDIO_VISION: "1",
+    STUDIO_ACCESS_TOKEN: "x".repeat(40),
+    OPENAI_API_KEY: "fake",
+  });
+  assert.equal(authorized(null), false);
+  assert.ok(authorized("Bearer " + "x".repeat(40)));
+  const bytes = await sharp({
+    create: { width: 256, height: 256, channels: 3, background: "red" },
+  })
+    .jpeg()
+    .toBuffer();
+  const image = "data:image/jpeg;base64," + bytes.toString("base64");
+  const source = Object.keys(links)[0];
+  const facts = {
+    task: "review",
+    image,
+    brand: "Example",
+    references: [source, "https://example.org"],
+  };
+  const run = (input, ok = true) =>
+    direct(input, async () => (ok ? [{}] : []), new AbortController().signal);
+  let calls = 0;
+  t.mock.method(globalThis, "fetch", async (url, params) => {
+    if (url === links[source])
+      return new Response(bytes, { headers: { "content-type": "image/jpeg" } });
+    assert.equal(url, "https://api.openai.com/v1/responses");
+    const body = JSON.parse(params.body);
+    assert.equal(body.store, false);
+    assert.equal(
+      body.input[0].content.filter((x) => x.type === "input_image").length,
+      2,
+    );
+    calls++;
+    const text = JSON.stringify(
+      body.text.format.schema.properties.directions
+        ? {
+            directions: Array(3).fill({
+              name: "Title",
+              reason: "Fit",
+              execution: "Plan",
+            }),
+          }
+        : {
+            score: 80,
+            critique: "Contrast",
+            suggestion: "Increase size",
+            brand: 80,
+            originality: 80,
+            hierarchy: 80,
+            value: 80,
+            typography: 80,
+            composition: 80,
+            platform: 80,
+            variety: 80,
+          },
+    );
+    return Response.json({
+      status: "completed",
+      output: [{ type: "message", content: [{ type: "output_text", text }] }],
+    });
+  });
+  assert.equal((await run({ ...facts, revision: "edit" })).status, 400);
+  assert.equal((await run(facts, false)).status, 429);
+  assert.equal(calls, 0);
+  const r = await (await run(facts)).json();
+  assert.equal(r.score, 80);
+  assert.deepEqual(r.sources, [source]);
+  assert.equal(
+    (await (await run({ ...facts, task: "directions" })).json()).directions
+      .length,
+    3,
+  );
+  assert.equal(calls, 2);
+});

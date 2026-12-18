@@ -1,3 +1,4 @@
+import { Vision } from "./Vision";
 import {
   research as runResearch,
   directFromResearch,
@@ -491,51 +492,6 @@ function Pack({
   const gallery = useRef<HTMLDivElement>(null);
   const [message, set] = useState("");
   const p = item;
-  const [vision, enable] = useState(false),
-    [critique, report] = useState("");
-  useEffect(() => {
-    if (!(window as any).offlineScan)
-      fetch("/api/vision")
-        .then((r) => r.json())
-        .then((v) => enable(v.available))
-        .catch(() => {});
-  }, []);
-  async function inspect() {
-    const graphic =
-      gallery.current?.querySelector<HTMLCanvasElement>("canvas[data-ready]");
-    if (!graphic) return;
-    report("Reviewing…");
-    try {
-      const { brand, feature, result, audience, problem } = p;
-      const response = await fetch("/api/vision", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          brand,
-          feature,
-          result,
-          audience,
-          problem,
-          notes: p.feedback?.slice(0, 6000) || "",
-          image: graphic.toDataURL("image/jpeg", 0.76),
-        }),
-      });
-      const v = await response.json();
-      report(
-        response.ok
-          ? v.score +
-              "/100 · " +
-              v.critique +
-              " " +
-              v.suggestion +
-              " Suggested line — " +
-              v.headline
-          : v.error,
-      );
-    } catch {
-      report("Review unavailable.");
-    }
-  }
   async function bundle() {
     set("Preparing…");
     try {
@@ -679,15 +635,17 @@ function Pack({
           </label>
         </div>
       </details>
-      {vision && (
-        <details>
-          <summary>Visual critique</summary>
-          <button onClick={inspect}>
-            Send the brief, feedback and first Instagram graphic to OpenAI
-          </button>
-          <p>{critique}</p>
-        </details>
-      )}
+      <Vision
+        key={JSON.stringify([
+          p.headlines,
+          p.direction,
+          p.ground,
+          p.scale,
+          p.offset,
+        ])}
+        p={p}
+        refs={(p.sources || []).map((v) => v.split(" · ").pop()!)}
+      />
       <div ref={gallery}>
         {formats.map((s, f) => (
           <div id={"channel" + f} key={s}>
@@ -1202,6 +1160,16 @@ export default function Projects() {
               suggested={recommended}
               active={active}
               change={setRef}
+            />
+            <Vision
+              key={JSON.stringify([
+                round,
+                refId,
+                ideas.map((v) => v.direction),
+              ])}
+              planning
+              p={p}
+              refs={ideas.map((v) => study.routes[v.route].references[0].url)}
             />
             <div className="grid3">
               {ideas.map((v, index) => {

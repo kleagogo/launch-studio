@@ -49,6 +49,15 @@ for (const lib of Object.keys(wanted)) {
     queue.push([v, url]);
   }
 }
+await writeFile(
+  "src/projects/thumbnails.json",
+  JSON.stringify(
+    Object.fromEntries(queue.map(([v, u]) => [v.url, u.href])),
+    null,
+    2,
+  ) + "\n",
+);
+if (process.argv.includes("--links-only")) process.exit(0);
 const hex = (arr) =>
   "#" + arr.map((x) => Math.round(x).toString(16).padStart(2, "0")).join("");
 async function measure([v, url]) {

@@ -8,3 +8,5 @@ dist
 .env.*
 *.log
 film/node_modules
+
+.studio-trial/
