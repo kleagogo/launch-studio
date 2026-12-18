@@ -191,60 +191,6 @@
     "detail": 8,
     "focus": "center"
   },
-  "https://www.designspells.com/spells/bookmark-sheet-transitions-in-x": {
-    "base": "#0c1d2a",
-    "accent": "#f6f7f8",
-    "detail": 10,
-    "focus": "center"
-  },
-  "https://www.designspells.com/spells/effort-picker-animations-in-gentler-streak": {
-    "base": "#e86749",
-    "accent": "#e8e4e5",
-    "detail": 0,
-    "focus": "left"
-  },
-  "https://www.designspells.com/spells/fully-functional-ipod-on-apple-music-s-404-page": {
-    "base": "#1c1b1b",
-    "accent": "#e5e7ea",
-    "detail": 5,
-    "focus": "left"
-  },
-  "https://www.designspells.com/spells/ghost-pass-animation-on-aave": {
-    "base": "#0e0d15",
-    "accent": "#44424d",
-    "detail": 0,
-    "focus": "left"
-  },
-  "https://www.designspells.com/spells/skeuomorphic-traditional-tear-off-calendar-in-chengyu-calendar": {
-    "base": "#84030e",
-    "accent": "#ebcfcb",
-    "detail": 1,
-    "focus": "center"
-  },
-  "https://www.designspells.com/spells/smooth-sheet-transitions-in-sudoku-a-day": {
-    "base": "#fac70c",
-    "accent": "#f3f4f1",
-    "detail": 0,
-    "focus": "left"
-  },
-  "https://www.designspells.com/spells/super-like-animation-when-holding-down-the-like-button-on-instagram": {
-    "base": "#0f1114",
-    "accent": "#e8eaef",
-    "detail": 1,
-    "focus": "center"
-  },
-  "https://www.designspells.com/spells/swipe-and-hold-to-view-tab-history-and-navigate-back-on-dia": {
-    "base": "#f7f7f7",
-    "accent": "#52308e",
-    "detail": 1,
-    "focus": "right"
-  },
-  "https://www.designspells.com/spells/what-s-new-flow-in-notion-calendar": {
-    "base": "#071019",
-    "accent": "#f9fafc",
-    "detail": 7,
-    "focus": "center"
-  },
   "https://www.designsystemhunt.com/ds/Blueprint": {
     "base": "#102952",
     "accent": "#a8b5c8",

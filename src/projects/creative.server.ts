@@ -144,7 +144,10 @@ async function thumbnail(url: string) {
       }
       chunks.push(value);
     }
-    return { url, image: await resize(Buffer.concat(chunks), 512) };
+    const bytes = Buffer.concat(chunks);
+    const meta = await sharp(bytes, { limitInputPixels: 10000000 }).metadata();
+    if (Math.min(meta.width, meta.height) < 96) return null;
+    return { url, image: await resize(bytes, 512) };
   } catch {
     return null;
   }

@@ -73,6 +73,8 @@ async function measure([v, url]) {
     throw Error(res.status);
   const data = await res.arrayBuffer();
   if (data.byteLength > 4e6) throw Error("large");
+  const meta = await sharp(Buffer.from(data), { limitInputPixels: 2e7 }).metadata();
+  if (Math.min(meta.width, meta.height) < 96) return;
   const px = await sharp(Buffer.from(data), { limitInputPixels: 2e7 })
     .flatten({ background: "#ffffff" })
     .toColourspace("srgb")
