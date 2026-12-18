@@ -1,0 +1,36 @@
+# Brand research and access
+
+## Choose a source by the decision you need to make
+
+| Question | Preferred sources | Look for |
+|---|---|---|
+| What should a new identity feel like? | [Rebrand](https://www.rebrand.gallery/), [The Brand Identity](https://the-brandidentity.com/) | A wordmark, type and graphic device that still work apart from each other. Check the full identity in different applications. |
+| Which elements of an existing brand should stay? | [Branding Style Guides](https://brandingstyleguides.com/), [Design System Hunt](https://www.designsystemhunt.com/), official guidelines and authorized Figma files | Approved variants, accessibility, spacing, typography, motion and exceptions. |
+| How can the product prove the headline? | [Mobbin](https://mobbin.com/mcp), [SaaSFrame](https://www.saasframe.io/mcp) | One user goal, a real starting screen, a visible action and the changed state. |
+| What makes a landing page memorable? | [Curated](https://www.curated.design/mcp/), [Lapa Ninja](https://www.lapa.ninja/mcp/), [Siteinspire](https://www.siteinspire.com/) | Compare the first viewport with the first piece of evidence. Describe what can be removed. |
+| How should it move? | [Design Spells](https://www.designspells.com/), [Emil Kowalski](https://emilkowal.ski/) | Identify the trigger, timing, easing and the moment when motion should stop. |
+
+For a new project collect a close precedent, a reference outside the category and a direction the owner dislikes. Record what worked separately for composition, type, color, voice and timing. Reject any direction whose claim depends on an unverified number or whose art only works for the reference brand. Reference material is for inspection. Check rights before reusing assets.
+
+## What runs now
+
+The generator has product-specific rules and original Canvas graphics. The small set of design observations in src/projects/taste.json comes from inspecting public examples. Keyword matching selects the related notes. A few rules influence typography. The notes do not imply access to paid galleries.
+
+The domain lookup in src/projects/brand-cues.json joins [SVGL](https://api.svgl.app) with [Simple Icons](https://github.com/simple-icons/simple-icons). It keeps names and optional hex values. It includes 555 unambiguous or manually aliased domains, 337 with a suggested color. Run node scripts/refresh-brands.mjs to refresh manually. A logo color can differ from a campaign palette. Verify with the brand owner. No third-party logo is embedded from these services.
+
+[Microlink](https://api.microlink.io/?url=https%3A%2F%2F10x.ing) returned stale copy and a testimonial portrait for 10X.ing. It is excluded from automatic decisions. [Brandfetch](https://docs.brandfetch.com/) returned HTTP 402 without credentials. It is not enabled.
+
+## MCP research bridge
+
+The four remote servers below returned HTTP 401 on unauthenticated initialization. No paid results were retrieved. The CLI is for operator research. It never sends project inputs automatically. The browser does not need these accounts. Connect using each provider’s documented OAuth flow in a compatible client. For providers issuing a bearer token, supply it via the named environment variable in a trusted server shell. Do not commit credentials.
+
+| CLI argument | Endpoint | Environment variable |
+|---|---|---|
+| rebrand | https://mcp.rebrand.gallery/mcp | REBRAND_MCP_TOKEN |
+| curated | https://curated.design/api/mcp/ | CURATED_MCP_TOKEN |
+| lapa | https://mcp.lapa.ninja/mcp | LAPA_MCP_TOKEN |
+| saasframe | https://www.saasframe.io/api/mcp | SAASFRAME_MCP_TOKEN |
+
+Run `node scripts/design-mcp.mjs curated` to discover advertised tools. To query, pass the exact advertised search tool as the second argument and its JSON arguments as the third. The bridge only permits advertised search methods. Authenticated calls are unverified and may consume credits. Rebrand documents Pro access for search. Check plan limits before use.
+
+[Mobbin](https://mobbin.com/mcp), [Firecrawl](https://docs.firecrawl.dev/mcp-server) and [Figma](https://developers.figma.com/docs/figma-mcp-server/) also have connector options. Connecting a chat tool does not silently grant permissions to the published app.

@@ -249,7 +249,7 @@ export async function makeSet(
       const pool = refs.filter((r) => r.group === directions[d].group);
       const ref = pinned || pool[(round * 13 + i * 11 + d) % pool.length];
       const im = new Image();
-      im.src = "/studies/" + ref.id + ".webp";
+      im.src = ref.url;
       await im.decode();
       // A pinned study contributes a swatch even to geometric posters.
       const color = pinned?.colors

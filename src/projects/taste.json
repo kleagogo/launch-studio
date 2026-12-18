@@ -1,0 +1,8 @@
+[
+{"source":"https://linear.app/","name":"Linear","route":1,"keywords":["software","developer","issue","workflow","code"],"lesson":"Crop into the interface until a single task is readable. Keep the surrounding controls quiet.","avoid":"Avoid this when there is no real interface to show."},
+{"source":"https://stripe.com/","name":"Stripe","route":0,"keywords":["payment","bank","money","finance","commerce"],"lesson":"Use a sweeping color field to pull attention toward a single commercial promise.","avoid":"Keep fine detail and data outside the brightest color transition."},
+{"source":"https://vercel.com/","name":"Vercel","route":2,"keywords":["developer","frontend","build","web"],"lesson":"Let a short technical proposition and one geometric mark share a generous field of space.","avoid":"A generic icon cannot carry a complicated product story."},
+{"source":"https://www.notion.com/","name":"Notion","route":0,"keywords":["writing","teams","planning","notes","project"],"lesson":"Pair a human metaphor with an actual view of the workspace.","avoid":"Avoid metaphor alone when the action needs demonstrating."},
+{"source":"https://www.framer.com/","name":"Framer","route":1,"keywords":["design","website","create","editor"],"lesson":"Make the control responsible for the outcome the brightest element in the composition.","avoid":"Avoid highlighting more than one tool at a time."},
+{"source":"https://emilkowal.ski/","name":"Emil Kowalski","route":2,"keywords":["solo","founder","personal","studio"],"lesson":"Give the author a voice. Use sparse, precise type and a single idea per line.","avoid":"Avoid decorative timing that interrupts reading."}
+]

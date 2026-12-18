@@ -65,17 +65,34 @@ test("browser reader rejects query parameters, skips navigation and separates he
   );
   assert.match(stripe.site.description, /banking, and/);
 });
-
-test("every CLIP shortlist resolves to distinct local studies", async () => {
-  const { readFileSync } = await import("node:fs");
-  const read = (path) =>
-    JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
-  const ids = new Set(read("../public/studies.json").map((v) => v.id));
-  const index = read("../src/projects/visual-index.json");
-  assert.equal(ids.size, 1000);
-  assert.equal(Object.keys(index).length, 24);
-  for (const rows of Object.values(index)) {
-    assert.equal(new Set(rows).size, 75);
-    assert.ok(rows.every((id) => ids.has(id)));
-  }
+test("an idea, a developer launch and a payment release generate distinct campaigns", async () => {
+  const { directions, caption } = await import("../src/projects/concepts.ts");
+  const campaigns = [
+    "Plant care for gardeners",
+    "A frontend build tool",
+    "Accept payments at checkout",
+  ].map((feature, i) => {
+    const p = {
+      ...infer(feature, i ? "product" : "idea"),
+      brand: i ? "Product " + i : "",
+      feature,
+      stage: i ? "company" : "solo",
+      goal: i ? "Announce a feature" : "Test demand",
+      notes: "",
+      screens: [],
+      logo: "",
+    };
+    const options = directions(p, 0);
+    assert.equal(new Set(options.map((v) => v.hook)).size, 3);
+    for (const v of options) {
+      assert.ok(v.brand);
+      assert.equal(v.headlines.length, 3);
+      assert.ok(v.headlines.every(Boolean));
+      for (let f = 0; f < 4; f++)
+        for (let j = 0; j < 3; j++)
+          assert.doesNotMatch(caption(v, j, f), /Pitho|undefined/);
+    }
+    return options[0].hook;
+  });
+  assert.equal(new Set(campaigns).size, 3);
 });

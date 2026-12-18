@@ -1,5 +1,14 @@
+import { Palette } from "./Palette";
+import cues from "./brand-cues.json";
+import { directions, caption } from "./concepts";
+import { render } from "./art";
+
+import LaunchPack from "./LaunchPack";
+import { zipSync, strToU8 } from "fflate";
+import { Asterisk, ArrowUpRight, ArrowLeft, Check } from "lucide-react";
+import research from "./taste.json";
 import { strategize, territories } from "./strategy";
-import { Review } from "./Review";
+
 import ten from "./ten.json";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -21,7 +30,7 @@ import {
   technique,
   type Project,
 } from "./director";
-import patterns from "./patterns.json";
+
 import Film from "./Film";
 const defaults = {
   screens: [] as string[],
@@ -59,107 +68,6 @@ const sample = strategize({
   next: "See pricing",
   notes: "Saved homepage reading · 10x.ing\n" + ten.copy.join("\n"),
 });
-function Tile({
-  p,
-  i,
-  f,
-  choose,
-}: {
-  p: Project;
-  i: number;
-  f: number;
-  choose?: () => void;
-}) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const [issue, set] = useState("");
-  useEffect(() => {
-    let stale = false;
-    Promise.all([media(p), document.fonts.load("400 50px Onest")]).then(
-      ([m]) => {
-        if (!stale && ref.current) {
-          frame(ref.current, p, m, i, f);
-          ref.current.dataset.ready = "true";
-          const preview = document.createElement("canvas");
-          preview.width = 120;
-          preview.height = 96;
-          const ctx = preview.getContext("2d")!;
-          ctx.drawImage(ref.current, 0, 0, 120, 96);
-          const px = ctx.getImageData(0, 0, 120, 96).data;
-          let visible = 0;
-          for (let k = 0; k < px.length; k += 4)
-            if (
-              Math.abs(px[k] - px[0]) +
-                Math.abs(px[k + 1] - px[1]) +
-                Math.abs(px[k + 2] - px[2]) >
-              155
-            )
-              visible++;
-
-          set(
-            m.shots.length < p.screens.length || (p.logo && !m.logo)
-              ? "Missing image. Check the source."
-              : visible < 180
-                ? "Low contrast at feed size. Adjust the colors."
-                : "",
-          );
-        }
-      },
-    );
-    return () => {
-      stale = true;
-    };
-  }, [p, i, f]);
-  const caption = [
-    ...new Set(
-      [
-        line(p, i),
-        ...(f === 0
-          ? [p.result, p.feature]
-          : f === 1
-            ? [p.result]
-            : [p.problem, p.feature, p.result]),
-        p.next,
-        p.url,
-      ].filter(Boolean),
-    ),
-  ].join(f === 1 ? " " : "\n\n");
-  return (
-    <article>
-      <canvas ref={ref} aria-label={line(p, i)} onClick={choose} />
-      {choose ? (
-        <button onClick={choose}>{routes[p.route]} ↗</button>
-      ) : (
-        <>
-          <p>
-            {issue || review(p, i)}{" "}
-            {f === 1 && caption.length > 280 ? "Over 280 characters." : ""}
-          </p>
-          <div className="bar">
-            <button
-              onClick={() => {
-                const a = document.createElement("a");
-                a.href = ref.current!.toDataURL();
-                a.download =
-                  p.brand + "-" + formats[f] + "-" + (i + 1) + ".png";
-                a.click();
-              }}
-            >
-              Save PNG
-            </button>
-            <details>
-              <summary>Caption</summary>
-              <textarea
-                readOnly
-                onFocus={(e) => e.target.select()}
-                value={caption}
-              />
-            </details>
-          </div>
-        </>
-      )}
-    </article>
-  );
-}
 function read(file: File) {
   return new Promise<string>((ok, no) => {
     const reader = new FileReader();
@@ -168,7 +76,13 @@ function read(file: File) {
     reader.readAsDataURL(file);
   });
 }
-function Import({ add }: { add: (p: Project) => void }) {
+function Import({
+  add,
+  stage,
+}: {
+  add: (p: Project) => void;
+  stage: "solo" | "company";
+}) {
   const [message, set] = useState("");
   async function submit(form: FormData) {
     const field = (key: string) => String(form.get(key) || "").trim();
@@ -247,9 +161,17 @@ function Import({ add }: { add: (p: Project) => void }) {
               s !== plan.hook,
           ) || "";
       }
+      const host = site
+        .replace(/^https?:\/\//i, "")
+        .split(/[/?#]/)[0]
+        .toLowerCase()
+        .replace(/^www\./, "");
+      const lookup: Record<string, { name: string; color?: string }> = cues;
+      const cue = Object.hasOwn(lookup, host) ? lookup[host] : undefined;
       const brand =
         field("name") ||
         data?.repo?.guide.name ||
+        cue?.name ||
         title ||
         plan.brand ||
         text.split(/[.\n]/)[0].slice(0, 30);
@@ -263,6 +185,13 @@ function Import({ add }: { add: (p: Project) => void }) {
         brand,
         notes: [
           ...(data?.errors || []),
+          cue
+            ? "SVGL domain match · " +
+              cue.name +
+              (cue.color
+                ? " · Simple Icons " + cue.color + " (suggested accent)"
+                : "")
+            : "",
           data?.site?.fonts?.join(", "),
           ...copy.slice(0, 5),
           data?.site?.description,
@@ -281,6 +210,37 @@ function Import({ add }: { add: (p: Project) => void }) {
         item.ground = proposed.ground;
         item.accent = proposed.accent;
       }
+      item.stage = stage;
+      item.goal =
+        field("goal") ||
+        (item.kind === "idea"
+          ? "Test demand"
+          : stage === "solo"
+            ? "Launch a product"
+            : "Announce a feature");
+      item.evidenceColors =
+        data?.site?.colors || data?.repo?.guide.colors || [];
+      if (cue?.color && !item.evidenceColors.length) {
+        item.evidenceColors = [cue.color];
+        item.accent = cue.color;
+        item.ground =
+          parseInt(cue.color.slice(1, 3), 16) < 145 ? "#faf9f6" : "#121319";
+      }
+      item.sourceFont = data?.site?.fonts?.[0];
+      if (
+        !field("name") &&
+        !data?.site &&
+        !data?.repo &&
+        !/^brand:/im.test(text)
+      )
+        item.brand = "";
+      if (item.kind === "idea") item.next = "Join the early list";
+      const files = (form.getAll("screens") as File[])
+        .filter((f) => f.size)
+        .slice(0, 3);
+      item.screens = await Promise.all(files.map(read));
+      const logo = form.get("logo") as File;
+      if (logo.size) item.logo = await read(logo);
       add(item);
     } catch {
       set("Could not read the source. Try pasted copy or saved HTML.");
@@ -293,17 +253,40 @@ function Import({ add }: { add: (p: Project) => void }) {
         void submit(new FormData(e.currentTarget));
       }}
     >
-      <h1>Bring in a product</h1>
+      <h1>
+        {stage === "solo"
+          ? "What are you building?"
+          : "What are you launching?"}
+      </h1>
       <p>
-        Start with a public URL, GitHub repo, saved HTML or an idea. Check the
-        suggested claims before posting.
+        {stage === "solo"
+          ? "Start with a sentence, a public link or a repository. No brand needed."
+          : "Import your existing brand. Describe the specific feature or release in your notes."}
       </p>
       <div className="fields">
         <label>
-          Brand approach
-          <select name="identity">
-            <option value="keep">Preserve existing cues when available</option>
-            <option value="new">Develop a new identity</option>
+          Product maturity
+          <select
+            name="kind"
+            defaultValue={stage === "solo" ? "idea" : "product"}
+          >
+            <option value="idea">Early idea / pre-launch</option>
+            <option value="product">Live product</option>
+          </select>
+        </label>
+        <label>
+          Campaign goal
+          <select name="goal">
+            <option value="">Recommend based on stage</option>
+            {[
+              "Test demand",
+              "Find early users",
+              "Launch a product",
+              "Announce a feature",
+              "Drive adoption",
+            ].map((g) => (
+              <option key={g}>{g}</option>
+            ))}
           </select>
         </label>
         {typeof window !== "undefined" && (window as any).offlineScan && (
@@ -321,13 +304,6 @@ function Import({ add }: { add: (p: Project) => void }) {
           <input name="name" placeholder="Optional" />
         </label>
         <label>
-          Stage
-          <select name="kind">
-            <option value="product">Existing product</option>
-            <option value="idea">Early idea</option>
-          </select>
-        </label>
-        <label>
           Website
           <input name="site" placeholder="example.com" />
         </label>
@@ -343,464 +319,888 @@ function Import({ add }: { add: (p: Project) => void }) {
           Saved website
           <input name="page" type="file" accept=".html,.htm" />
         </label>
+        <label>
+          Logo · optional
+          <input type="file" name="logo" accept="image/*" />
+        </label>
+        <label>
+          Product views · up to three
+          <input type="file" name="screens" accept="image/*" multiple />
+        </label>
       </div>
       <div className="bar">
         <button className="hot" disabled={message === "Reading sources…"}>
-          Create project
+          Review findings →
         </button>
         <p role="status">{message}</p>
       </div>
     </form>
   );
 }
-export default function Projects({ active }: { active: boolean }) {
-  const [all, save] = useState([sample, example]),
-    [id, select] = useState(0),
-    [f, format] = useState(0),
-    [open, show] = useState(false),
-    [votes, vote] = useState<Record<string, number>>({});
-  useEffect(() => {
-    try {
-      vote(JSON.parse(localStorage.getItem("ls-layout-v1") || "{}"));
-    } catch {}
-  }, []);
-  const [storage, status] = useState("Projects stay in this tab until reload.");
-  const [loaded, ready] = useState(false);
-  useEffect(() => {
-    if ((window as any).offlineScan) return;
-    try {
-      const saved = localStorage.getItem("launch-projects-v2");
-      if (saved) {
-        const v = JSON.parse(saved);
-        save(v.all);
-        select(v.id);
-      }
-      ready(true);
-    } catch {}
-  }, []);
-  useEffect(() => {
-    if (!loaded) return;
-    try {
-      localStorage.setItem("launch-projects-v2", JSON.stringify({ all, id }));
-      status("Saved in this browser.");
-    } catch {
-      status("Browser storage full. Changes stay in this tab.");
-    }
-  }, [all, id, loaded]);
-  const p = all[id];
-  const variant = (j: number) =>
-    j === p.route ? p.angle : j === p.angle ? p.route : j;
-  const [assetIssue, assetError] = useState("");
-  async function importAsset(url: string, logo: boolean) {
-    try {
-      const response = await fetch(url, {
-        credentials: "omit",
-        referrerPolicy: "no-referrer",
-        signal: AbortSignal.timeout(10000),
-      });
-      if (!response.ok) throw Error();
-      const b = await response.blob();
-      if (!/^image\/(jpeg|png|webp|avif|gif)$/.test(b.type) || b.size > 3500000)
-        throw Error();
-      const encoded = await read(new File([b], "image", { type: b.type }));
-      patch(
-        logo
-          ? { logo: encoded }
-          : { screens: [...p.screens.slice(0, 2), encoded] },
-      );
-      assetError("");
-    } catch {
-      assetError(
-        "This host blocks image reuse or the file is too large. Choose a local image instead.",
-      );
-    }
+const pathLabels = [
+  "Start",
+  "Import",
+  "Findings",
+  "Keep",
+  "Directions",
+  "Assets",
+];
+type Stage = "solo" | "company";
+type Pins = Record<string, boolean>;
+const locks = {
+  brand: "Name",
+  hook: "Headline",
+  accent: "Accent",
+  ground: "Background",
+  typeface: "Typography",
+  logo: "Logo",
+  screens: "Product views",
+  next: "Call to action",
+};
+const garden: Project = {
+  ...sample,
+  brand: "",
+  kind: "idea",
+  feature:
+    "A plant care app that reminds apartment gardeners when to water each plant.",
+  audience: "Apartment gardeners",
+  problem: "Which plants need water today?",
+  hook: "A little less guesswork at the windowsill.",
+  result: "Keep track of watering days.",
+  next: "Join the early list",
+  url: "",
+  notes: "Idea only · no brand supplied",
+  evidence: "",
+  stage: "solo",
+  goal: "Test demand",
+};
+function download(blob: Blob, name: string) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+const png = (c: HTMLCanvasElement) =>
+  new Promise<Blob>((resolve, reject) =>
+    c.toBlob((b) => (b ? resolve(b) : reject(Error("Image unavailable")))),
+  );
+async function loadPicture(src?: string) {
+  if (!src) return;
+  const im = new Image();
+  im.crossOrigin = "anonymous";
+  im.src = src;
+  try {
+    await im.decode();
+    return im;
+  } catch {
+    return;
   }
-
-  function patch(values: Partial<Project>) {
-    save((old) => old.map((v, k) => (k === id ? { ...v, ...values } : v)));
-  }
-  const rank = (item: Project) =>
-    routes
-      .map((_, j) => j)
-      .sort(
-        (a, b) =>
-          (votes[b] || 0) - (votes[a] || 0) ||
-          Number(!item.screens.length) * (b - a),
-      );
-  function rate(n: number) {
-    const key = "angle" + p.angle;
-    const next = {
-      ...votes,
-      [key]: (votes[key] || 0) + n,
-      [p.route]: (votes[p.route] || 0) + n,
+}
+function Poster({
+  p,
+  f,
+  i,
+  preview = false,
+}: {
+  p: Project;
+  f: number;
+  i: number;
+  preview?: boolean;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [error, warn] = useState("");
+  useEffect(() => {
+    let stale = false;
+    const canvas = ref.current!;
+    delete canvas.dataset.ready;
+    Promise.all([
+      media(p),
+      loadPicture(p.artUrl),
+      document.fonts.load("400 32px Onest"),
+    ])
+      .then(([m, im]) => {
+        if (stale) return;
+        render(canvas, p, m, i, f, -1, im);
+        canvas.dataset.ready = "true";
+        warn(
+          p.artUrl && !im
+            ? "Artwork unavailable. Showing a generated fallback."
+            : (p.logo && !m.logo) || m.shots.length !== p.screens.length
+              ? "Check the uploaded images."
+              : "",
+        );
+      })
+      .catch(() => warn("Check the uploaded media."));
+    return () => {
+      stale = true;
     };
-    vote(next);
+  }, [p, f, i]);
+  const text = caption(p, i, f);
+  return (
+    <article>
+      <canvas
+        ref={ref}
+        aria-label={p.headlines?.[i]}
+        data-file={formats[f] + "-" + (i + 1)}
+      />
+      {error && <p>{error}</p>}
+      {!preview && (
+        <>
+          <div className="bar">
+            <button
+              onClick={async () =>
+                download(
+                  await png(ref.current!),
+                  formats[f] + "-" + (i + 1) + ".png",
+                )
+              }
+            >
+              Save PNG ↓
+            </button>
+            <details>
+              <summary>Caption</summary>
+              <textarea
+                value={text}
+                readOnly
+                onFocus={(e) => e.target.select()}
+              />
+            </details>
+          </div>
+        </>
+      )}
+    </article>
+  );
+}
+function Pack({
+  item,
+  update,
+}: {
+  item: Project;
+  update: (value: Project) => void;
+}) {
+  const gallery = useRef<HTMLDivElement>(null);
+  const [message, set] = useState("");
+  const p = item;
+  const [vision, enable] = useState(false),
+    [critique, report] = useState("");
+  useEffect(() => {
+    if (!(window as any).offlineScan)
+      fetch("/api/vision")
+        .then((r) => r.json())
+        .then((v) => enable(v.available))
+        .catch(() => {});
+  }, []);
+  async function inspect() {
+    const graphic =
+      gallery.current?.querySelector<HTMLCanvasElement>("canvas[data-ready]");
+    if (!graphic) return;
+    report("Reviewing…");
     try {
-      localStorage.setItem("ls-layout-v1", JSON.stringify(next));
+      const { brand, feature, result, audience, problem } = p;
+      const response = await fetch("/api/vision", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          brand,
+          feature,
+          result,
+          audience,
+          problem,
+          notes: p.feedback?.slice(0, 6000) || "",
+          image: graphic.toDataURL("image/jpeg", 0.76),
+        }),
+      });
+      const v = await response.json();
+      report(
+        response.ok
+          ? v.score +
+              "/100 · " +
+              v.critique +
+              " " +
+              v.suggestion +
+              " Suggested line — " +
+              v.headline
+          : v.error,
+      );
+    } catch {
+      report("Review unavailable.");
+    }
+  }
+  async function bundle() {
+    set("Preparing…");
+    try {
+      const entries: Record<string, Uint8Array> = {};
+      const posters =
+        gallery.current!.querySelectorAll<HTMLCanvasElement>(
+          "canvas[data-ready]",
+        );
+      if (posters.length !== 12) {
+        set("Wait for all 12 graphics to render.");
+        return;
+      }
+      for (const c of posters)
+        entries[c.dataset.file + ".png"] = new Uint8Array(
+          await (await png(c)).arrayBuffer(),
+        );
+      entries["captions.txt"] = strToU8(
+        formats
+          .flatMap((s, f) =>
+            [0, 1, 2].map((i) => s + " " + (i + 1) + "\n" + caption(p, i, f)),
+          )
+          .join("\n\n"),
+      );
+      entries["direction.txt"] = strToU8(
+        [
+          p.brand,
+          p.direction,
+          p.rationale,
+          p.credit,
+          p.ground,
+          p.accent,
+          p.typeface,
+        ].join("\n"),
+      );
+      download(
+        new Blob([new Uint8Array(zipSync(entries, { level: 0 }))], {
+          type: "application/zip",
+        }),
+        "Launch-assets.zip",
+      );
+      set("");
+    } catch {
+      set("Could not export. Try saving a single image.");
+    }
+  }
+  return (
+    <>
+      <div className="bar">
+        <h1>{p.brand} launch assets</h1>
+        <button
+          className="hot"
+          disabled={message === "Preparing…"}
+          onClick={bundle}
+        >
+          Save 12 graphics + captions ↓
+        </button>
+        {message}
+      </div>
+      <p>
+        {p.direction} · {p.goal} ·{" "}
+        {p.kind === "idea" ? "Early concept" : "Live product"}
+      </p>
+      <div className="bar">
+        {[...formats, "Launch film", "Launch copy"].map((s, k) => (
+          <button
+            key={s}
+            onClick={() =>
+              document.getElementById("channel" + k)?.scrollIntoView()
+            }
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+      <details>
+        <summary>Fine-tune this campaign</summary>
+        <div className="fields">
+          {[0, 1, 2].map((i) => (
+            <label key={i}>
+              Headline {i + 1}
+              <textarea
+                value={p.headlines?.[i]}
+                onChange={(e) => {
+                  const headlines = p.headlines!.slice();
+                  headlines[i] = e.target.value;
+                  update({ ...p, headlines });
+                }}
+              />
+            </label>
+          ))}
+          {(["brand", "next", "ground", "accent", "metric"] as const).map(
+            (k) => (
+              <label key={k}>
+                {k}
+                <input
+                  type={["ground", "accent"].includes(k) ? "color" : "text"}
+                  value={p[k]}
+                  onChange={(e) => update({ ...p, [k]: e.target.value })}
+                />
+              </label>
+            ),
+          )}
+          <label>
+            Typeface
+            <select
+              value={p.typeface}
+              onChange={(e) => update({ ...p, typeface: e.target.value })}
+            >
+              {[
+                ...new Set([
+                  p.typeface,
+                  "Onest",
+                  "Georgia",
+                  "monospace",
+                  "Arial",
+                ]),
+              ].map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Size
+            <input
+              type="range"
+              min=".65"
+              max="1.2"
+              step=".05"
+              value={p.scale || 1}
+              onChange={(e) => update({ ...p, scale: +e.target.value })}
+            />
+          </label>
+        </div>
+      </details>
+      {vision && (
+        <details>
+          <summary>Visual critique</summary>
+          <button onClick={inspect}>
+            Send the brief, feedback and first Instagram graphic to OpenAI
+          </button>
+          <p>{critique}</p>
+        </details>
+      )}
+      <div ref={gallery}>
+        {formats.map((s, f) => (
+          <div id={"channel" + f} key={s}>
+            <h2>
+              {s}{" "}
+              <small>
+                {["1080 × 1350", "1600 × 900", "1200 × 1200", "1270 × 760"][f]}
+              </small>
+            </h2>
+            <div className="grid3">
+              {[0, 1, 2].map((i) => (
+                <Poster key={i} p={p} f={f} i={i} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div id="channel4">
+        <h2>Launch film</h2>
+        <Film p={p} key={p.direction} />
+      </div>
+      <div id="channel5">
+        <h2>Launch copy</h2>
+        <LaunchPack p={p} />
+      </div>
+      {p.credit && <p>Artwork · {p.credit}</p>}
+    </>
+  );
+}
+function inspiration(p: Project) {
+  const text = [p.feature, p.brand, p.goal, p.audience].join(" ").toLowerCase();
+  return research
+    .filter(
+      (v) => v.route === p.route && v.keywords.some((k) => text.includes(k)),
+    )
+    .sort(
+      (a, b) =>
+        b.keywords.filter((k) => text.includes(k)).length -
+        a.keywords.filter((k) => text.includes(k)).length,
+    )[0];
+}
+function options(p: Project, keep: Pins, round: number) {
+  const base = {
+    ...p,
+    brand: keep.brand ? p.brand : "",
+    hook: keep.hook ? p.hook : "",
+    logo: keep.logo ? p.logo : "",
+    screens: keep.screens ? p.screens : [],
+    eye: false,
+    ground: "#161a22",
+    accent: "#ff6036",
+    next: keep.next ? p.next : "",
+    typeface: undefined,
+    notes: "",
+  };
+  return directions(base, round).map((v) => {
+    const choice = {
+      ...v,
+      stage: p.stage,
+      goal: p.goal,
+      kind: p.kind,
+      logo: base.logo,
+      screens: base.screens,
+    };
+    for (const key of Object.keys(locks))
+      if (keep[key]) Object.assign(choice, { [key]: p[key as keyof Project] });
+    if (keep.hook) choice.headlines = [p.hook, ...(v.headlines || []).slice(1)];
+    choice.artUrl =
+      keep.screens && p.screens[0]?.startsWith("data:image/")
+        ? p.screens[0]
+        : undefined;
+    const headline = choice.headlines?.[0] || choice.hook;
+    choice.direction = choice.brand + " / " + headline;
+    const insight = inspiration(choice);
+    choice.rationale = [
+      "Open with “" + headline + "” Then show the customer’s next step.",
+      "Show how it works. The next frame reads “" + choice.headlines?.[1] + "”",
+      "Build the launch around a short message. End with “" +
+        choice.headlines?.[2] +
+        "”",
+    ][choice.route];
+    if (!keep.typeface && insight?.name === "Vercel") choice.typeface = "Onest";
+    if (
+      !keep.typeface &&
+      insight?.name === "Emil Kowalski" &&
+      choice.stage === "solo"
+    )
+      choice.typeface = "Georgia";
+    choice.mode = round % 3;
+    return choice;
+  });
+}
+const labels: Record<string, string> = {
+  brand: "Name",
+  audience: "Audience",
+  feature: "What it does",
+  result: "Why it matters",
+  problem: "Customer problem",
+  goal: "Campaign goal",
+  next: "Call to action",
+  hook: "Opening line",
+  url: "Destination",
+  metric: "Verified number with context",
+};
+export default function Projects() {
+  const [step, jump] = useState(0),
+    [stage, setStage] = useState<Stage>("solo"),
+    [brief, set] = useState<Project>(sample),
+    [pins, pin] = useState<Pins>({}),
+    [round, reroll] = useState(0),
+    [chosen, pick] = useState<Project>(),
+    [history, save] = useState<Project[]>([]),
+    [votes, vote] = useState<Record<string, number>>({}),
+    [feedback, note] = useState(""),
+    [status, info] = useState("");
+  function go(n: number) {
+    jump(n);
+    window.scrollTo(0, 0);
+  }
+  useEffect(() => {
+    const w = window as any;
+    try {
+      vote(JSON.parse(localStorage.getItem("launchTaste3") || "{}"));
+      if (!w.offlineScan)
+        save(JSON.parse(localStorage.getItem("launchSaved3") || "[]"));
+    } catch {}
+  }, []);
+  function rate(route: number, n: number) {
+    const v = { ...votes, [route]: (votes[route] || 0) + n };
+    vote(v);
+    try {
+      localStorage.setItem("launchTaste3", JSON.stringify(v));
     } catch {}
   }
-  function add(item: Project) {
-    save([...all, { ...item, route: rank(item)[0] }]);
-    select(all.length);
-    show(false);
-    format(0);
+  function start(v: Stage) {
+    setStage(v);
+    go(1);
   }
-  const listing = [
-    p.brand,
-    p.hook,
-    p.feature + " " + p.result,
-    p.url,
-    "Maker comment",
-    "Hi Product Hunt! " +
-      p.problem +
-      " " +
-      p.feature +
-      " " +
-      p.result +
-      " What would you like to see next?",
-    "Launch checklist",
-    "Check the tagline (60 characters), description (500), thumbnail, gallery, demo link and maker profile. Confirm claims and permissions before publishing.",
-  ].join("\n\n");
+  function found(p: Project) {
+    setStage(p.stage || "company");
+    set({
+      ...p,
+      stage: p.stage || "company",
+      goal: p.goal || "Drive adoption",
+      typeface: /mono/i.test(p.sourceFont || "")
+        ? "monospace"
+        : /^(georgia|times|serif)/i.test(p.sourceFont || "")
+          ? "Georgia"
+          : "Onest",
+    });
+    pin({
+      brand: !!p.brand,
+      logo: !!p.logo,
+      screens: !!p.screens.length,
+      accent: p.stage !== "solo" && !!p.evidenceColors?.length,
+      ground: p.stage !== "solo" && !!p.evidenceColors?.length,
+    });
+    pick(undefined);
+    reroll(0);
+    note("");
+    go(2);
+  }
+  const p = brief;
+  function finish(v: Project) {
+    const next = { ...v, feedback };
+    pick(next);
+    const entries = [next, ...history].slice(0, 10);
+    save(entries);
+    if (!(window as any).offlineScan)
+      try {
+        localStorage.setItem("launchSaved3", JSON.stringify(entries));
+      } catch {
+        info("Browser storage full. New campaigns will stay in this tab.");
+      }
+    go(5);
+  }
+  const [style, train] = useState<Record<string, number>>({});
+  useEffect(() => {
+    try {
+      train(JSON.parse(localStorage.getItem("launch-features-v1") || "{}"));
+    } catch {}
+  }, []);
+  function remember(v: Project, key: string, n: number) {
+    const value =
+      key === "type"
+        ? v.typeface
+        : key === "palette"
+          ? v.ground + v.accent
+          : key === "pace"
+            ? String(v.route)
+            : String(v.route);
+    const id = key + "-" + value;
+    const next = { ...style, [id]: (style[id] || 0) + n };
+    train(next);
+    try {
+      localStorage.setItem("launch-features-v1", JSON.stringify(next));
+    } catch {}
+  }
+  function score(v: Project) {
+    return (
+      (votes[v.route] || 0) +
+      (style["type-" + v.typeface] || 0) +
+      (style["palette-" + v.ground + v.accent] || 0) +
+      (style["pace-" + v.route] || 0)
+    );
+  }
+  const ideas =
+    step === 4
+      ? options(p, pins, round).sort((a, b) => score(b) - score(a))
+      : [];
   return (
-    <div className="desk">
-      <div className="bar switch">
-        <select
-          aria-label="Project"
-          value={id}
-          onChange={(e) => {
-            select(+e.target.value);
-            show(false);
-          }}
-        >
-          {all.map((v, k) => (
-            <option value={k} key={k}>
-              {v.brand}
-            </option>
-          ))}
-        </select>
-        <button className="hot" onClick={() => show(!open)}>
-          {open ? "Cancel" : "+ Import project"}
+    <main className="studio flow">
+      <header>
+        <button className="word" onClick={() => go(0)}>
+          <Asterisk />
+          Launch Studio
         </button>
-        <p>{storage}</p>
-      </div>
-      {open ? (
-        <Import add={add} />
-      ) : (
-        <div key={id}>
-          <div className="identity">
-            <small>
-              {p.kind === "idea" ? "EARLY IDEA" : "PRODUCT BRIEF"} · {p.brand}
-            </small>
-            <h1>{p.feature}</h1>
-            <p>{p.audience}</p>
-          </div>
-          <details>
-            <summary>Brand & product brief · {p.brand}</summary>
-            <p>
-              Check inferred copy and suggested claims. Use only assets you can
-              publish.
-            </p>
-            {p.notes && <pre>{p.notes}</pre>}
-            {!!p.images?.length && (
-              <details>
-                <summary>Images found on the website</summary>
-                {p.images.map((url) => (
-                  <div key={url} className="bar">
-                    <span>{url.slice(-55)}</span>
-                    <button onClick={() => importAsset(url, false)}>
-                      Use as screen
-                    </button>
-                    <button onClick={() => importAsset(url, true)}>
-                      Use as logo
-                    </button>
-                  </div>
-                ))}
-                <p>{assetIssue}</p>
-              </details>
-            )}
-            <div className="fields">
-              {(
-                [
-                  "brand",
-                  "audience",
-                  "problem",
-                  "feature",
-                  "result",
-                  "hook",
-                  "next",
-                  "url",
-                  "metric",
-                  "ground",
-                  "accent",
-                ] as const
-              ).map((key) => (
-                <label key={key}>
-                  {key === "metric"
-                    ? "Verified metric or bars (e.g. Jan=5, Feb=8)"
-                    : key}
-                  <input
-                    type={["ground", "accent"].includes(key) ? "color" : "text"}
-                    value={p[key]}
-                    onChange={(e) => patch({ [key]: e.target.value })}
-                  />
-                </label>
-              ))}
-              {(["logo", "screens"] as const).map((k) => (
-                <label key={k}>
-                  {k} · {k === "logo" ? "one image" : "up to three images"}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple={k === "screens"}
-                    onChange={async (e) => {
-                      const values = await Promise.all(
-                        Array.from(e.target.files || [])
-                          .slice(0, 3)
-                          .map(read),
-                      );
-                      if (values.length)
-                        patch(
-                          k === "logo"
-                            ? { logo: values[0] }
-                            : { screens: values, eye: false },
-                        );
-                    }}
-                  />
-                </label>
-              ))}
-            </div>
-          </details>
-          <details open={id > 1}>
-            <summary>Explore three brand identities</summary>
-            <div className="grid3">
-              {territories(p).map((v, k) => (
-                <article key={v.name}>
-                  <button
-                    className="swatch"
-                    style={{ background: v.ground, color: v.accent }}
-                    onClick={() =>
-                      patch({
-                        ground: v.ground,
-                        accent: v.accent,
-                        tone: v.tone,
-                        typeface: ["Onest", "Georgia", "monospace"][k],
-                        route: k,
-                      })
-                    }
-                  >
-                    {p.brand}
-                  </button>
-                  <b>
-                    {v.name} · {v.tone}
-                  </b>
-                  <p>{v.why}</p>
-                </article>
-              ))}
-            </div>
-          </details>
-          <div className="bar title">
-            <h1>Campaign direction</h1>
-            <select
-              aria-label="Creative freedom"
-              value={p.mode}
-              onChange={(e) => patch({ mode: +e.target.value })}
-            >
-              {modes.map((s, i) => (
-                <option value={i} key={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
+        <div className="steps">
+          {pathLabels.map((s, j) => (
             <button
-              onClick={() =>
-                patch({
-                  route: rank(p)[0],
-                  angle: p.problem ? 1 : p.result ? 2 : 0,
-                })
-              }
+              key={s}
+              disabled={j > step}
+              aria-current={j === step ? "step" : undefined}
+              onClick={() => go(j)}
             >
-              Suggest a direction
+              {j + 1} {s}
             </button>
-          </div>
-          <p>
-            {
-              [
-                "Original proportions and palette",
-                "Subtle crops and layered screens",
-                "Closer framing and visual repetition",
-                "Extreme crops and expressive type",
-              ][p.mode]
-            }{" "}
-            · Choose a treatment below.
-          </p>
-          <div className="grid3">
-            {routes.map((s, j) => (
-              <div key={s} className={p.route === j ? "picked" : ""}>
-                <Tile
-                  p={{
-                    ...p,
-                    route: j,
-                    angle: variant(j),
-                    headlines: j === p.route ? p.headlines : [],
-                  }}
-                  i={0}
-                  f={1}
-                  choose={() =>
-                    patch({
-                      route: j,
-                      angle: variant(j),
-                      headlines: j === p.route ? p.headlines : [],
-                    })
-                  }
-                />
-              </div>
-            ))}
-          </div>
-          <div className="bar">
-            <select
-              aria-label="Campaign angle"
-              value={p.angle}
-              onChange={(e) => patch({ angle: +e.target.value })}
-            >
-              {concepts(p).map((s, k) => (
-                <option key={k} value={k}>
-                  {k + 1} · {s}
-                </option>
-              ))}
-            </select>
-            <button onClick={() => rate(1)}>Prefer</button>
-            <button onClick={() => rate(-1)}>Use less</button>
-            <p>Preference {votes[p.route] || 0}</p>
-          </div>
-          <details>
-            <summary>Why this treatment?</summary>
-            {
-              [
-                "One detail draws attention. Keep context visible for complex tasks.",
-                "Layered screens suggest progression. Avoid this for dense tables.",
-                "Separate the headline from the evidence. Keep space around the focal point.",
-              ][p.route]
-            }{" "}
-            Pattern reference · {patterns[technique(p, 0)][0]}
-          </details>
-          <details>
-            <summary>Edit artwork & record feedback</summary>
-            <div className="fields">
-              {[0, 1, 2].map((j) => (
-                <label key={j}>
-                  Headline {j + 1}
-                  <input
-                    placeholder={line(p, j)}
-                    value={p.headlines?.[j] || ""}
-                    onChange={(e) => {
-                      const headlines = [...(p.headlines || [])];
-                      headlines[j] = e.target.value;
-                      patch({ headlines });
-                    }}
-                  />
-                </label>
-              ))}
-              <label>
-                Typeface
-                <select
-                  value={p.typeface || "Onest"}
-                  onChange={(e) => patch({ typeface: e.target.value })}
-                >
-                  {["Onest", "Georgia", "monospace", "Arial"].map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Headline size
-                <input
-                  type="range"
-                  min=".65"
-                  step=".05"
-                  max="1.25"
-                  value={p.scale || 1}
-                  onChange={(e) => patch({ scale: +e.target.value })}
-                />
-              </label>
-              <label>
-                Vertical position
-                <input
-                  type="range"
-                  min="-2"
-                  max="2"
-                  step=".25"
-                  value={p.offset || 0}
-                  onChange={(e) => patch({ offset: +e.target.value })}
-                />
-              </label>
-              <label>
-                What worked or needs changing?
-                <textarea
-                  value={p.feedback || ""}
-                  onChange={(e) => patch({ feedback: e.target.value })}
-                />
-              </label>
-              <label>
-                Test notes · select to share in chat
-                <textarea
-                  readOnly
-                  onFocus={(e) => e.target.select()}
-                  value={[
-                    p.brand,
-                    p.url,
-                    p.feature,
-                    routes[p.route],
-                    line(p, 0),
-                    p.feedback,
-                  ].join("\n")}
-                />
-              </label>
-            </div>
-            <button
-              onClick={() =>
-                patch({ offset: 0, scale: 1, headlines: [], typeface: "Onest" })
-              }
-            >
-              Reset artwork edits
-            </button>
-          </details>
-          <Review p={p} apply={patch} votes={votes} />
-          <div className="bar title">
-            <h1>Launch assets</h1>
-            {formats.map((s, j) => (
-              <button key={s} aria-pressed={j === f} onClick={() => format(j)}>
-                {s}
-              </button>
-            ))}
-          </div>
-          <div className="grid3">
-            {[0, 1, 2].map((j) => (
-              <Tile key={j} p={p} i={j} f={f} />
-            ))}
-          </div>
-          {f === 3 && <pre>{listing}</pre>}
-          <details>
-            <summary>Changelog draft</summary>
-            <pre>{compose(p).Changelog}</pre>
-          </details>
-          <div className="bar title">
-            <h1>Launch film</h1>
-            <p>
-              30 seconds · sound on · keep this tab visible during recording
-            </p>
-          </div>
-          {active && (
-            <Film
-              p={p}
-              key={JSON.stringify({
-                ...p,
-                screens: p.screens.map((s) => s.length),
-                logo: p.logo.length,
-              })}
-            />
-          )}
+          ))}
         </div>
-      )}
-    </div>
+        {!!step && <button onClick={() => go(0)}>+ New project</button>}
+      </header>
+      <div className="desk">
+        {status && <p>{status}</p>}
+        {step !== 0 && (
+          <button className="back" onClick={() => go(step - 1)}>
+            <ArrowLeft size={15} />
+            {pathLabels[step - 1]}
+          </button>
+        )}
+        {step === 0 && (
+          <>
+            <div className="intro">
+              <small>01 / START A CAMPAIGN</small>
+              <h1>What are you launching?</h1>
+              <p>
+                Bring a rough idea or an existing brand. Review the brief,
+                choose a direction and create your campaign.
+              </p>
+            </div>
+            <div className="paths">
+              {(["solo", "company"] as const).map((s, j) => (
+                <button key={s} onClick={() => start(s)}>
+                  <span className="symbol">{j ? "✳" : "✺"}</span>
+                  <span>
+                    {j ? "An established brand" : "A solo project"}
+                    <em>
+                      {j
+                        ? "Start from your product, brand assets and release notes."
+                        : "Start with an idea, a prototype or your first live product."}
+                    </em>
+                  </span>
+                  <ArrowUpRight />
+                </button>
+              ))}
+            </div>
+            <div className="bar">
+              <b>Try a sample</b>
+              <button onClick={() => found(garden)}>Plant care idea</button>
+              <button
+                onClick={() =>
+                  found({
+                    ...sample,
+                    evidenceColors: ["#ffffff", "#0a0a0a", "#a64826"],
+                  })
+                }
+              >
+                10X.ing
+              </button>
+              <button
+                onClick={() =>
+                  found({
+                    ...example,
+                    evidenceColors: [example.ground, example.accent],
+                  })
+                }
+              >
+                Pitho
+              </button>
+            </div>
+            {!!history.length && (
+              <>
+                <h2>Recent campaigns</h2>
+                <div className="bar">
+                  {history.map((v, k) => (
+                    <button
+                      key={k}
+                      onClick={() => {
+                        found(v);
+                        pick(v);
+                        go(5);
+                      }}
+                    >
+                      {v.brand} · {v.direction}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </>
+        )}
+        {step === 1 && <Import stage={stage} add={found} />}
+        {step === 2 && (
+          <>
+            <h1>Here’s what we found</h1>
+            <p>
+              {stage === "solo" ? "Solo project" : "Established brand"} ·{" "}
+              {p.kind === "idea" ? "Early idea" : "Live product"} · These are
+              editable interpretations. Correct anything that doesn’t fit.
+            </p>
+            <details>
+              <summary>Source evidence</summary>
+              <pre>{p.notes || p.evidence || p.feature}</pre>
+            </details>
+            <div className="fields">
+              {Object.entries(labels).map(([k, label]) => (
+                <label key={k}>
+                  {label}
+                  <textarea
+                    rows={2}
+                    placeholder={
+                      k === "brand"
+                        ? "Leave blank to explore names"
+                        : "Optional"
+                    }
+                    value={String(p[k as keyof Project] || "")}
+                    onChange={(e) => set({ ...p, [k]: e.target.value })}
+                  />
+                </label>
+              ))}
+            </div>
+            <div className="bar">
+              {p.evidenceColors?.length
+                ? "Detected palette"
+                : "Suggested palette"}
+              {[
+                ...new Set([...(p.evidenceColors || []), p.ground, p.accent]),
+              ].map((c) => (
+                <span className="chip" key={c}>
+                  <i style={{ background: c }} />
+                  {c}
+                </span>
+              ))}
+              {p.sourceFont && <span>{p.sourceFont}</span>}
+            </div>
+            <div className="bar">
+              <button
+                className="hot"
+                disabled={!p.feature.trim()}
+                onClick={() => go(3)}
+              >
+                I agree with this brief →
+              </button>
+              <button onClick={() => go(1)}>Change source</button>
+            </div>
+          </>
+        )}
+        {step === 3 && (
+          <>
+            <h1>What should stay?</h1>
+            <p>
+              Keep only what feels essential. Your product, audience and
+              campaign goal always guide the work.
+            </p>
+            <div className="bar">
+              <button onClick={() => pin({})}>
+                Keep nothing · explore freely
+              </button>
+              <button
+                onClick={() =>
+                  pin(
+                    Object.fromEntries(
+                      Object.keys(locks).map((k) => [
+                        k,
+                        !!(k === "screens"
+                          ? p.screens.length
+                          : p[k as keyof Project]),
+                      ]),
+                    ),
+                  )
+                }
+              >
+                Keep all available
+              </button>
+            </div>
+            <Palette
+              apply={(ground, accent) => {
+                set({ ...p, ground, accent });
+                pin({ ...pins, ground: true, accent: true });
+              }}
+            />
+            <div className="locks">
+              {Object.entries(locks).map(([k, s]) => {
+                const value =
+                  k === "screens"
+                    ? p.screens.length + " supplied"
+                    : k === "logo"
+                      ? p.logo
+                        ? "Supplied"
+                        : ""
+                      : String(p[k as keyof Project] || "");
+                const available =
+                  k === "screens" ? !!p.screens.length : !!value;
+                return (
+                  <button
+                    key={k}
+                    disabled={!available}
+                    aria-pressed={!!pins[k]}
+                    onClick={() => pin({ ...pins, [k]: !pins[k] })}
+                  >
+                    <span>
+                      {s}
+                      <em>{available ? value : "Not supplied"}</em>
+                    </span>
+                    {pins[k] && <Check size={19} />}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="bar">
+              {(["ground", "accent"] as const).map((k) => (
+                <label key={k}>
+                  {k}{" "}
+                  <input
+                    type="color"
+                    value={p[k]}
+                    onChange={(e) => {
+                      set({ ...p, [k]: e.target.value });
+                      pin({ ...pins, [k]: true });
+                    }}
+                  />
+                </label>
+              ))}
+            </div>
+            <button className="hot" onClick={() => go(4)}>
+              Explore directions →
+            </button>
+          </>
+        )}
+        {step === 4 && (
+          <>
+            <div className="bar">
+              <h1>Choose a direction</h1>
+              <button onClick={() => reroll(round + 1)}>
+                Explore another set ↻
+              </button>
+            </div>
+            <p>{p.feature}</p>
+            <div className="grid3">
+              {ideas.map((v) => {
+                const ref = inspiration(v);
+                return (
+                  <div key={v.route} className="proposal">
+                    <Poster p={v} i={0} f={0} preview />
+                    <h2>{v.direction}</h2>
+                    <p>{v.rationale}</p>
+                    <button className="hot" onClick={() => finish(v)}>
+                      Create assets for {v.brand} →
+                    </button>
+                    <div className="bar">
+                      <button onClick={() => rate(v.route, 1)}>
+                        More like this
+                      </button>
+                      <button onClick={() => rate(v.route, -1)}>Less</button>
+                      <small>{votes[v.route] || 0}</small>
+                    </div>
+                    <details>
+                      <summary>Teach my preferences</summary>
+                      {["type", "palette", "pace"].map((key) => (
+                        <div className="bar" key={key}>
+                          {key}
+                          <button onClick={() => remember(v, key, 1)}>
+                            Prefer
+                          </button>
+                          <button onClick={() => remember(v, key, -1)}>
+                            Avoid
+                          </button>
+                        </div>
+                      ))}
+                      <p>Ranking weight {score(v)} · stored in this browser</p>
+                    </details>
+                    {ref && (
+                      <details>
+                        <summary>Design reference</summary>
+                        <a href={ref.source} target="_blank" rel="noreferrer">
+                          {ref.name} ↗
+                        </a>
+
+                        <p>{ref.lesson}</p>
+                        <p>{ref.avoid}</p>
+                      </details>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <label>
+              What feels right or wrong? Save a note with this campaign.
+              <textarea
+                value={feedback}
+                onChange={(e) => note(e.target.value)}
+              />
+            </label>
+          </>
+        )}
+        {step === 5 && chosen && (
+          <Pack
+            item={chosen}
+            update={(v) => {
+              pick(v);
+              const next = history.map((x) => (x === chosen ? v : x));
+              save(next);
+              if (!(window as any).offlineScan)
+                try {
+                  localStorage.setItem("launchSaved3", JSON.stringify(next));
+                } catch {
+                  info("Changes stay in this tab.");
+                }
+            }}
+          />
+        )}
+      </div>
+    </main>
   );
 }

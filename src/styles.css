@@ -742,3 +742,207 @@
 .desk .grid3 article:nth-child(3) .swatch {
   font-family: monospace;
 }
+.flow {
+  font-family: Onest, Arial, sans-serif;
+  background: #f7f6f1;
+}
+.flow header .word {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+.flow .word svg {
+  width: 35px;
+  height: 35px;
+  color: #ed4b20;
+  stroke-width: 3;
+}
+.flow header button:hover {
+  background: transparent;
+}
+.flow .steps {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.flow .steps button[aria-current] {
+  color: #e64722;
+  border-bottom: 1px solid;
+}
+.flow button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.flow .desk {
+  max-width: 1180px;
+}
+.flow .intro {
+  padding: 7vh 0 32px;
+}
+.flow .intro h1 {
+  font-size: clamp(36px, 6vw, 84px);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.065em;
+  margin: 19px 0;
+}
+.flow .intro p {
+  font-size: 18px;
+  max-width: 630px;
+}
+.flow small {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.flow h2 {
+  font-size: 24px;
+  letter-spacing: -0.035em;
+  margin: 30px 0 10px;
+}
+.flow .paths,
+.flow .locks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 12px 0 28px;
+}
+.flow .paths button,
+.flow .locks button {
+  justify-content: space-between;
+  text-align: left;
+  padding: 22px;
+  border-radius: 16px;
+  align-items: flex-start;
+}
+.flow .paths button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  min-height: 265px;
+  padding: 26px 30px;
+  background: #d4de91;
+  border: 0;
+  font-size: clamp(24px, 2.4vw, 36px);
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+.flow .paths button + button {
+  background: #242423;
+  color: white;
+}
+.flow .paths button:hover {
+  transform: translateY(-4px);
+}
+.flow .paths .symbol {
+  grid-column: 1/-1;
+  font: 84px/1 Georgia;
+  color: #283812;
+}
+.flow .paths button + button .symbol {
+  color: #ff794b;
+}
+.flow .paths svg {
+  width: 30px;
+  height: 30px;
+}
+.flow .paths em,
+.flow .locks em {
+  display: block;
+  font:
+    15px/1.45 Onest,
+    Arial;
+  letter-spacing: 0;
+  margin-top: 8px;
+  max-width: 360px;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+.flow .locks button[aria-pressed="true"] {
+  background: #e5eac8;
+  color: #233018;
+}
+.flow .desk .back {
+  background: none;
+  border: none;
+  padding-left: 0;
+  margin-bottom: 25px;
+}
+.flow .desk .fields textarea {
+  min-height: 70px;
+}
+.flow .desk .fields input,
+.flow .desk select {
+  width: 100%;
+  min-width: 0;
+}
+.flow .desk .chip {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+}
+.flow .chip i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #0002;
+}
+.flow .desk .proposal {
+  min-width: 0;
+}
+.flow .proposal h2 {
+  margin-top: 16px;
+  font-size: 21px;
+}
+.flow .proposal p {
+  min-height: 60px;
+  line-height: 1.55;
+}
+.flow .desk form {
+  max-width: 920px;
+  margin: auto;
+}
+.flow .desk .hot {
+  padding: 13px 20px;
+}
+.flow .grid3 canvas {
+  aspect-ratio: auto;
+}
+.flow .desk details[open] {
+  background: #ffffff80;
+  padding: 14px;
+  border-radius: 12px;
+}
+.flow .desk pre {
+  font:
+    14px/1.6 Onest,
+    Arial;
+}
+@media (max-width: 850px) {
+  .flow header {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 16px;
+    padding: 16px 0;
+  }
+  .flow .steps {
+    order: 3;
+    gap: 10px;
+    font-size: 11px;
+  }
+  .flow .paths,
+  .flow .locks {
+    grid-template-columns: 1fr;
+  }
+  .flow .paths button {
+    min-height: 190px;
+    padding: 18px;
+  }
+  .flow .paths .symbol {
+    font-size: 56px;
+  }
+  .flow .intro {
+    padding: 24px 0 10px;
+  }
+}

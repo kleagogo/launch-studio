@@ -4,6 +4,14 @@ import { gsap } from "gsap";
 import type { Plan } from "../campaign/brief";
 import patterns from "./patterns.json";
 export type Project = Plan & {
+  direction?: string;
+  rationale?: string;
+  artUrl?: string;
+  stage?: "solo" | "company";
+  goal?: string;
+  evidenceColors?: string[];
+  sourceFont?: string;
+  credit?: string;
   screens: string[];
   logo: string;
   metric: string;

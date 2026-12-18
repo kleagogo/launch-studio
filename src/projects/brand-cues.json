@@ -1,0 +1,2004 @@
+{
+  "devin.ai": {
+    "name": "Devin"
+  },
+  "fx.sh": {
+    "name": "fx"
+  },
+  "jcode.sh": {
+    "name": "jcode"
+  },
+  "kiro.dev": {
+    "name": "Kiro"
+  },
+  "affinity.studio": {
+    "name": "Affinity"
+  },
+  "attio.com": {
+    "name": "Attio"
+  },
+  "ossium.in": {
+    "name": "Ossium"
+  },
+  "plausible.io": {
+    "name": "Plausible Analytics",
+    "color": "#5850EC"
+  },
+  "zaia.app": {
+    "name": "Zaia Endless"
+  },
+  "langchain.com": {
+    "name": "LangChain",
+    "color": "#7FC8FF"
+  },
+  "granola.ai": {
+    "name": "Granola"
+  },
+  "nvidia.com": {
+    "name": "NVIDIA",
+    "color": "#76B900"
+  },
+  "mail.proton.me": {
+    "name": "Proton Mail",
+    "color": "#6D4AFF"
+  },
+  "protonvpn.com": {
+    "name": "Proton VPN",
+    "color": "#66DEB1"
+  },
+  "kimi.ai": {
+    "name": "Kimi",
+    "color": "#000000"
+  },
+  "zyft.com": {
+    "name": "Zyft"
+  },
+  "perspective.co": {
+    "name": "Perspective"
+  },
+  "mattermost.com": {
+    "name": "Mattermost",
+    "color": "#0058CC"
+  },
+  "inngest.com": {
+    "name": "Inngest"
+  },
+  "daisyui.com": {
+    "name": "daisyUI",
+    "color": "#FFC63A"
+  },
+  "paypal.com": {
+    "name": "PayPal",
+    "color": "#002991"
+  },
+  "mulesoft.com": {
+    "name": "Mulesoft"
+  },
+  "milanote.com": {
+    "name": "Milanote",
+    "color": "#31303A"
+  },
+  "together.ai": {
+    "name": "Together AI"
+  },
+  "suno.com": {
+    "name": "Suno",
+    "color": "#000000"
+  },
+  "groq.com": {
+    "name": "Groq"
+  },
+  "cohere.com": {
+    "name": "Cohere"
+  },
+  "ollama.com": {
+    "name": "Ollama",
+    "color": "#000000"
+  },
+  "cisco.com": {
+    "name": "Cisco",
+    "color": "#1BA0D7"
+  },
+  "apollo.io": {
+    "name": "Apollo.io"
+  },
+  "blender.org": {
+    "name": "Blender",
+    "color": "#E87D0D"
+  },
+  "lua.org": {
+    "name": "Lua",
+    "color": "#000080"
+  },
+  "mercadolibre.com": {
+    "name": "Mercado Libre"
+  },
+  "basewell.com": {
+    "name": "Basewell"
+  },
+  "ahooks.js.org": {
+    "name": "ahooks"
+  },
+  "discord.com": {
+    "name": "Discord",
+    "color": "#5865F2"
+  },
+  "aliexpress.com": {
+    "name": "Aliexpress",
+    "color": "#FF4747"
+  },
+  "preactjs.com": {
+    "name": "Preact",
+    "color": "#673AB8"
+  },
+  "react.dev": {
+    "name": "React",
+    "color": "#61DAFB"
+  },
+  "svelte.dev": {
+    "name": "Svelte",
+    "color": "#FF3E00"
+  },
+  "vuejs.org": {
+    "name": "Vue"
+  },
+  "vuetifyjs.com": {
+    "name": "Vuetify",
+    "color": "#1867C0"
+  },
+  "nuxt.com": {
+    "name": "Nuxt",
+    "color": "#00DC82"
+  },
+  "ui.nuxt.com": {
+    "name": "Nuxt UI"
+  },
+  "content.nuxt.com": {
+    "name": "Nuxt Content"
+  },
+  "studio.nuxt.com": {
+    "name": "Nuxt Studio"
+  },
+  "hub.nuxt.com": {
+    "name": "NuxtHub"
+  },
+  "docus.dev": {
+    "name": "Docus"
+  },
+  "code.visualstudio.com": {
+    "name": "Visual Studio Code"
+  },
+  "ton.org": {
+    "name": "Ton",
+    "color": "#0098EA"
+  },
+  "locofy.ai": {
+    "name": "Locofy"
+  },
+  "runwayml.com": {
+    "name": "Runway"
+  },
+  "yarnpkg.com": {
+    "name": "Yarn",
+    "color": "#2C8EBB"
+  },
+  "jwt.io": {
+    "name": "JWT"
+  },
+  "strapi.io": {
+    "name": "Strapi",
+    "color": "#4945FF"
+  },
+  "figma.com": {
+    "name": "Figma",
+    "color": "#F24E1E"
+  },
+  "spotify.com": {
+    "name": "Spotify",
+    "color": "#1ED760"
+  },
+  "workos.com": {
+    "name": "WorkOS"
+  },
+  "whop.com": {
+    "name": "Whop"
+  },
+  "getpostman.com": {
+    "name": "Postman",
+    "color": "#FF6C37"
+  },
+  "discord.js.org": {
+    "name": "Discord.js",
+    "color": "#5865F2"
+  },
+  "opensea.io": {
+    "name": "OpenSea",
+    "color": "#2081E2"
+  },
+  "algolia.com": {
+    "name": "Algolia",
+    "color": "#003DFF"
+  },
+  "getbootstrap.com": {
+    "name": "Bootstrap",
+    "color": "#7952B3"
+  },
+  "facebook.com": {
+    "name": "Facebook",
+    "color": "#0866FF"
+  },
+  "twitter.com": {
+    "name": "Twitter"
+  },
+  "esbuild.github.io": {
+    "name": "Esbuild",
+    "color": "#FFCF00"
+  },
+  "deno.com": {
+    "name": "Deno",
+    "color": "#000000"
+  },
+  "gatsbyjs.org": {
+    "name": "Gatsby",
+    "color": "#663399"
+  },
+  "npmjs.com": {
+    "name": "NPM",
+    "color": "#CB3837"
+  },
+  "nuget.org": {
+    "name": "Nuget",
+    "color": "#004880"
+  },
+  "brew.sh": {
+    "name": "Homebrew",
+    "color": "#FBB040"
+  },
+  "sublimetext.com": {
+    "name": "Sublime Text",
+    "color": "#FF9800"
+  },
+  "turborepo.com": {
+    "name": "Turborepo",
+    "color": "#FF1E56"
+  },
+  "tailwindcss.com": {
+    "name": "Tailwind CSS",
+    "color": "#06B6D4"
+  },
+  "wakatime.com": {
+    "name": "WakaTime",
+    "color": "#000000"
+  },
+  "styled-components.com": {
+    "name": "Styled Components"
+  },
+  "angular.dev": {
+    "name": "Angular",
+    "color": "#0F0F11"
+  },
+  "blitzjs.com": {
+    "name": "Blitz"
+  },
+  "lit.dev": {
+    "name": "Lit",
+    "color": "#324FFF"
+  },
+  "atom.io": {
+    "name": "Atom"
+  },
+  "youtube.com": {
+    "name": "YouTube",
+    "color": "#FF0000"
+  },
+  "astro.build": {
+    "name": "Astro",
+    "color": "#BC52EE"
+  },
+  "google.com": {
+    "name": "Google",
+    "color": "#4285F4"
+  },
+  "play.google.com": {
+    "name": "Google Play",
+    "color": "#414141"
+  },
+  "framer.com": {
+    "name": "Framer",
+    "color": "#0055FF"
+  },
+  "netflix.com": {
+    "name": "Netflix",
+    "color": "#E50914"
+  },
+  "linkedin.com": {
+    "name": "LinkedIn"
+  },
+  "web.telegram.org": {
+    "name": "Telegram",
+    "color": "#26A5E4"
+  },
+  "matrix.org": {
+    "name": "Matrix",
+    "color": "#000000"
+  },
+  "web.whatsapp.com": {
+    "name": "WhatsApp",
+    "color": "#25D366"
+  },
+  "headlessui.dev": {
+    "name": "Headless UI",
+    "color": "#66E3FF"
+  },
+  "kotlinlang.org": {
+    "name": "Kotlin",
+    "color": "#7F52FF"
+  },
+  "storybook.js.org": {
+    "name": "Storybook",
+    "color": "#FF4785"
+  },
+  "netlify.com": {
+    "name": "Netlify",
+    "color": "#000000"
+  },
+  "solidjs.com": {
+    "name": "Solidjs"
+  },
+  "mongodb.com": {
+    "name": "MongoDB",
+    "color": "#47A248"
+  },
+  "moonjs.org": {
+    "name": "Moon"
+  },
+  "payloadcms.com": {
+    "name": "Payload CMS",
+    "color": "#000000"
+  },
+  "fly.io": {
+    "name": "Fly"
+  },
+  "learnthisacademy.com": {
+    "name": "LearnThis"
+  },
+  "visualstudio.microsoft.com": {
+    "name": "Visual Studio"
+  },
+  "chakra-ui.com": {
+    "name": "Chakra UI",
+    "color": "#1BB2A9"
+  },
+  "expressjs.com": {
+    "name": "Express.js"
+  },
+  "fastify.io": {
+    "name": "Fastify",
+    "color": "#000000"
+  },
+  "jquery.com": {
+    "name": "jQuery",
+    "color": "#0769AD"
+  },
+  "rapidapi.com": {
+    "name": "Rapid API"
+  },
+  "typescriptlang.org": {
+    "name": "TypeScript",
+    "color": "#3178C6"
+  },
+  "bun.sh": {
+    "name": "Bun",
+    "color": "#000000"
+  },
+  "buildship.com": {
+    "name": "BuildShip"
+  },
+  "twilio.com": {
+    "name": "Twilio"
+  },
+  "arc.dev": {
+    "name": "Arc",
+    "color": "#FCBFBD"
+  },
+  "arc.tech": {
+    "name": "Arc",
+    "color": "#FCBFBD"
+  },
+  "qwik.builder.io": {
+    "name": "Qwik",
+    "color": "#AC7EF4"
+  },
+  "coinbase.com": {
+    "name": "Coinbase",
+    "color": "#0052FF"
+  },
+  "authy.com": {
+    "name": "Authy"
+  },
+  "nestjs.com": {
+    "name": "NestJS",
+    "color": "#E0234E"
+  },
+  "railway.app": {
+    "name": "Railway",
+    "color": "#0B0D0E"
+  },
+  "docusaurus.io": {
+    "name": "Docusaurus",
+    "color": "#3ECC5F"
+  },
+  "twitch.tv": {
+    "name": "Twitch",
+    "color": "#9146FF"
+  },
+  "godaddy.com": {
+    "name": "GoDaddy",
+    "color": "#1BDBDB"
+  },
+  "udemy.com": {
+    "name": "Udemy",
+    "color": "#A435F0"
+  },
+  "graphql.org": {
+    "name": "GraphQL",
+    "color": "#E10098"
+  },
+  "gitlab.com": {
+    "name": "GitLab",
+    "color": "#FC6D26"
+  },
+  "prisma.io": {
+    "name": "Prisma",
+    "color": "#2D3748"
+  },
+  "go.dev": {
+    "name": "Go",
+    "color": "#00ADD8"
+  },
+  "platzi.com": {
+    "name": "Platzi",
+    "color": "#98CA3F"
+  },
+  "coursera.org": {
+    "name": "Coursera",
+    "color": "#0056D2"
+  },
+  "udacity.com": {
+    "name": "Udacity",
+    "color": "#02B3E4"
+  },
+  "kubernetes.io": {
+    "name": "Kubernetes",
+    "color": "#326CE5"
+  },
+  "aws.amazon.com": {
+    "name": "Amazon Web Services"
+  },
+  "azure.microsoft.com": {
+    "name": "Microsoft Azure"
+  },
+  "clipchamp.com": {
+    "name": "Microsoft Clipchamp"
+  },
+  "copilot.microsoft.com": {
+    "name": "Microsoft Copilot"
+  },
+  "designer.microsoft.com": {
+    "name": "Microsoft Designer"
+  },
+  "heroku.com": {
+    "name": "Heroku"
+  },
+  "planetscale.com": {
+    "name": "PlanetScale",
+    "color": "#000000"
+  },
+  "playwright.dev": {
+    "name": "Playwright"
+  },
+  "atlassian.com": {
+    "name": "Atlassian",
+    "color": "#0052CC"
+  },
+  "discourse.org": {
+    "name": "Discourse",
+    "color": "#000000"
+  },
+  "emberjs.com": {
+    "name": "Ember"
+  },
+  "expo.dev": {
+    "name": "Expo",
+    "color": "#1C2024"
+  },
+  "flutter.dev": {
+    "name": "Flutter",
+    "color": "#02569B"
+  },
+  "auth0.com": {
+    "name": "Auth0",
+    "color": "#EB5424"
+  },
+  "authjs.dev": {
+    "name": "Auth.js"
+  },
+  "fresh.deno.dev": {
+    "name": "Fresh",
+    "color": "#FFDB1E"
+  },
+  "git-scm.com": {
+    "name": "Git",
+    "color": "#F03C2E"
+  },
+  "hostgator.com": {
+    "name": "Hostgator"
+  },
+  "jasmine.github.io": {
+    "name": "Jasmine",
+    "color": "#8A4182"
+  },
+  "java.com": {
+    "name": "Java"
+  },
+  "jestjs.io": {
+    "name": "Jest",
+    "color": "#C21325"
+  },
+  "krakenjs.com": {
+    "name": "KrakenJS"
+  },
+  "laravel.com": {
+    "name": "Laravel",
+    "color": "#FF2D20"
+  },
+  "mariadb.org": {
+    "name": "MariaDB",
+    "color": "#003545"
+  },
+  "mui.com": {
+    "name": "Material UI"
+  },
+  "mysql.com": {
+    "name": "MySQL",
+    "color": "#4479A1"
+  },
+  "parceljs.org": {
+    "name": "Parcel"
+  },
+  "pm2.io": {
+    "name": "PM2",
+    "color": "#2B037A"
+  },
+  "postgresql.org": {
+    "name": "PostgreSQL",
+    "color": "#4169E1"
+  },
+  "dev.to": {
+    "name": "Devto"
+  },
+  "redis.io": {
+    "name": "Redis",
+    "color": "#FF4438"
+  },
+  "redwoodjs.com": {
+    "name": "RedwoodJS",
+    "color": "#BF4722"
+  },
+  "ruby-lang.org": {
+    "name": "Ruby",
+    "color": "#CC342D"
+  },
+  "scala-lang.org": {
+    "name": "Scala",
+    "color": "#DC322F"
+  },
+  "sequelize.org": {
+    "name": "Sequelize",
+    "color": "#52B0E7"
+  },
+  "spinnaker.io": {
+    "name": "Spinnaker",
+    "color": "#139BB4"
+  },
+  "sqlite.org": {
+    "name": "SQLite",
+    "color": "#003B57"
+  },
+  "swagger.io": {
+    "name": "Swagger",
+    "color": "#85EA2D"
+  },
+  "swift.org": {
+    "name": "Swift",
+    "color": "#F05138"
+  },
+  "typeorm.io": {
+    "name": "TypeORM",
+    "color": "#FE0803"
+  },
+  "unity.com": {
+    "name": "Unity",
+    "color": "#FFFFFF"
+  },
+  "vim.org": {
+    "name": "Vim",
+    "color": "#019733"
+  },
+  "pocketbase.io": {
+    "name": "Pocketbase",
+    "color": "#B8DBE4"
+  },
+  "open-bootcamp.com": {
+    "name": "OpenBootcamp"
+  },
+  "digitalocean.com": {
+    "name": "Digital Ocean"
+  },
+  "disneyplus.com": {
+    "name": "Disney+"
+  },
+  "amp.dev": {
+    "name": "AMP",
+    "color": "#005AF0"
+  },
+  "gdsc.community.dev": {
+    "name": "Developer Student Club"
+  },
+  "brave.com": {
+    "name": "Brave Browser"
+  },
+  "eclipse.org": {
+    "name": "Eclipse IDE",
+    "color": "#2C2255"
+  },
+  "threejs.org": {
+    "name": "Three.js",
+    "color": "#000000"
+  },
+  "midu.dev": {
+    "name": "midudev"
+  },
+  "apple.com": {
+    "name": "Apple",
+    "color": "#000000"
+  },
+  "python.org": {
+    "name": "Python",
+    "color": "#3776AB"
+  },
+  "soliditylang.org": {
+    "name": "Solidity",
+    "color": "#363636"
+  },
+  "builder.io": {
+    "name": "Builder"
+  },
+  "babeljs.io": {
+    "name": "Babel",
+    "color": "#F9DC3E"
+  },
+  "surrealdb.com": {
+    "name": "Surrealdb",
+    "color": "#FF00A0"
+  },
+  "stimulus.hotwired.dev": {
+    "name": "Stimulus",
+    "color": "#77E8B9"
+  },
+  "windicss.org": {
+    "name": "WindiCSS"
+  },
+  "joinmastodon.org": {
+    "name": "Mastodon",
+    "color": "#6364FF"
+  },
+  "upstash.com": {
+    "name": "Upstash",
+    "color": "#00E9A3"
+  },
+  "storyblok.com": {
+    "name": "Storyblok",
+    "color": "#09B3AF"
+  },
+  "workers.cloudflare.com": {
+    "name": "Cloudflare Workers",
+    "color": "#F38020"
+  },
+  "cloudflare.com": {
+    "name": "Cloudflare",
+    "color": "#F38020"
+  },
+  "bing.com": {
+    "name": "Bing"
+  },
+  "cloudinary.com": {
+    "name": "Cloudinary",
+    "color": "#3448C5"
+  },
+  "dart.dev": {
+    "name": "Dart",
+    "color": "#0175C2"
+  },
+  "hcaptcha.com": {
+    "name": "hCaptcha"
+  },
+  "appwrite.io": {
+    "name": "Appwrite",
+    "color": "#FD366E"
+  },
+  "loom.com": {
+    "name": "Loom",
+    "color": "#625DF5"
+  },
+  "hulu.com": {
+    "name": "Hulu"
+  },
+  "stackblitz.com": {
+    "name": "Stackblitz",
+    "color": "#1269D3"
+  },
+  "binance.com": {
+    "name": "Binance",
+    "color": "#F0B90B"
+  },
+  "messenger.com": {
+    "name": "Messenger",
+    "color": "#0866FF"
+  },
+  "nhost.io": {
+    "name": "NHost",
+    "color": "#0052CD"
+  },
+  "medusajs.com": {
+    "name": "Medusa",
+    "color": "#000000"
+  },
+  "wordpress.org": {
+    "name": "WordPress",
+    "color": "#21759B"
+  },
+  "microsoft.com": {
+    "name": "Microsoft"
+  },
+  "elementor.com": {
+    "name": "Elementor",
+    "color": "#92003B"
+  },
+  "kick.com": {
+    "name": "Kick",
+    "color": "#53FC19"
+  },
+  "primevideo.com": {
+    "name": "Prime video"
+  },
+  "chrome.com": {
+    "name": "Chrome"
+  },
+  "rxjs.dev": {
+    "name": "RxJS"
+  },
+  "electronjs.org": {
+    "name": "Electron",
+    "color": "#47848F"
+  },
+  "redux.js.org": {
+    "name": "Redux",
+    "color": "#764ABC"
+  },
+  "trustwallet.com": {
+    "name": "Trust Wallet"
+  },
+  "php.net": {
+    "name": "Php",
+    "color": "#777BB4"
+  },
+  "gohugo.io": {
+    "name": "Hugo",
+    "color": "#FF4088"
+  },
+  "sass-lang.com": {
+    "name": "Sass",
+    "color": "#CC6699"
+  },
+  "arc.net": {
+    "name": "Arc",
+    "color": "#FCBFBD"
+  },
+  "pinia.vuejs.org": {
+    "name": "Pinia",
+    "color": "#FFD859"
+  },
+  "neon.com": {
+    "name": "Neon",
+    "color": "#34D59A"
+  },
+  "infojobs.net": {
+    "name": "Infojobs"
+  },
+  "linear.app": {
+    "name": "Linear",
+    "color": "#5E6AD2"
+  },
+  "torproject.org": {
+    "name": "Tor"
+  },
+  "codesandbox.io": {
+    "name": "Codesandbox",
+    "color": "#151515"
+  },
+  "skype.com": {
+    "name": "Skype"
+  },
+  "tauri.app": {
+    "name": "Tauri",
+    "color": "#24C8D8"
+  },
+  "webkit.org": {
+    "name": "WebKit"
+  },
+  "duckduckgo.com": {
+    "name": "DuckDuckGo",
+    "color": "#DE5833"
+  },
+  "obsidian.md": {
+    "name": "Obsidian",
+    "color": "#7C3AED"
+  },
+  "zod.dev": {
+    "name": "Zod",
+    "color": "#408AFF"
+  },
+  "valibot.dev": {
+    "name": "Valibot"
+  },
+  "openai.com": {
+    "name": "OpenAI"
+  },
+  "threads.net": {
+    "name": "Threads",
+    "color": "#000000"
+  },
+  "instagram.com": {
+    "name": "Instagram",
+    "color": "#FF0069"
+  },
+  "vueuse.org": {
+    "name": "VueUse",
+    "color": "#41B883"
+  },
+  "hono.dev": {
+    "name": "Hono",
+    "color": "#E36002"
+  },
+  "million.dev": {
+    "name": "Million"
+  },
+  "panda-css.com": {
+    "name": "PandaCSS"
+  },
+  "pulumi.com": {
+    "name": "Pulumi",
+    "color": "#8A3391"
+  },
+  "fastapi.tiangolo.com": {
+    "name": "FastAPI",
+    "color": "#009688"
+  },
+  "codium.ai": {
+    "name": "Codium"
+  },
+  "crossplane.io": {
+    "name": "Crossplane"
+  },
+  "volta.net": {
+    "name": "Volta"
+  },
+  "typesense.org": {
+    "name": "Typesense"
+  },
+  "bitcoin.org": {
+    "name": "Bitcoin",
+    "color": "#F7931A"
+  },
+  "ethereum.org": {
+    "name": "Ethereum",
+    "color": "#3C3C3D"
+  },
+  "solana.com": {
+    "name": "Solana",
+    "color": "#9945FF"
+  },
+  "dogecoin.com": {
+    "name": "Dogecoin",
+    "color": "#C2A633"
+  },
+  "xrpl.org": {
+    "name": "XRP",
+    "color": "#25A768"
+  },
+  "bnbchain.org": {
+    "name": "BNB"
+  },
+  "chain.link": {
+    "name": "Link"
+  },
+  "polygon.technology": {
+    "name": "Polygon",
+    "color": "#7B3FE4"
+  },
+  "algorand.org": {
+    "name": "Algorand",
+    "color": "#000000"
+  },
+  "tether.to": {
+    "name": "Tether",
+    "color": "#50AF95"
+  },
+  "x.com": {
+    "name": "X (formerly Twitter)"
+  },
+  "adobe.com": {
+    "name": "Adobe"
+  },
+  "canva.com": {
+    "name": "Canva"
+  },
+  "vk.com": {
+    "name": "VK",
+    "color": "#0077FF"
+  },
+  "hoppscotch.com": {
+    "name": "Hoppscotch",
+    "color": "#09090B"
+  },
+  "opera.com": {
+    "name": "Opera",
+    "color": "#FF1B2D"
+  },
+  "salesforce.com": {
+    "name": "Salesforce"
+  },
+  "unrealengine.com": {
+    "name": "Unreal Engine",
+    "color": "#0E1128"
+  },
+  "godotengine.org": {
+    "name": "Godot Engine",
+    "color": "#478CBF"
+  },
+  "datadoghq.com": {
+    "name": "Datadog",
+    "color": "#632CA6"
+  },
+  "tron.network": {
+    "name": "Tron"
+  },
+  "randevum.co": {
+    "name": "Randevum"
+  },
+  "chromium.org": {
+    "name": "Chromium"
+  },
+  "vivaldi.com": {
+    "name": "Vivaldi",
+    "color": "#EF3939"
+  },
+  "beacon.com": {
+    "name": "Beacon"
+  },
+  "roblox.com": {
+    "name": "Roblox",
+    "color": "#000000"
+  },
+  "stately.ai": {
+    "name": "Stately.ai"
+  },
+  "hashnode.com": {
+    "name": "Hashnode",
+    "color": "#2962FF"
+  },
+  "rowy.io": {
+    "name": "Rowy"
+  },
+  "cal.com": {
+    "name": "Cal.com",
+    "color": "#292929"
+  },
+  "calendly.com": {
+    "name": "Calendly",
+    "color": "#006BFF"
+  },
+  "patreon.com": {
+    "name": "Patreon",
+    "color": "#000000"
+  },
+  "peerlist.io": {
+    "name": "Peerlist",
+    "color": "#00AA45"
+  },
+  "producthunt.com": {
+    "name": "Product Hunt",
+    "color": "#DA552F"
+  },
+  "remotion.dev": {
+    "name": "Remotion"
+  },
+  "warp.dev": {
+    "name": "Warp",
+    "color": "#01A4FF"
+  },
+  "sst.dev": {
+    "name": "SST",
+    "color": "#E27152"
+  },
+  "documenso.com": {
+    "name": "Documenso"
+  },
+  "fortran-lang.org": {
+    "name": "Fortran",
+    "color": "#734F96"
+  },
+  "haskell.org": {
+    "name": "Haskell",
+    "color": "#5D4F85"
+  },
+  "r-project.org": {
+    "name": "R",
+    "color": "#276DC3"
+  },
+  "rust-lang.org": {
+    "name": "Rust",
+    "color": "#000000"
+  },
+  "ziglang.org": {
+    "name": "Zig",
+    "color": "#F7A41D"
+  },
+  "instatus.com": {
+    "name": "Instatus",
+    "color": "#4EE3C2"
+  },
+  "front.com": {
+    "name": "Front"
+  },
+  "getmonero.org": {
+    "name": "Monero",
+    "color": "#FF6600"
+  },
+  "axiom.co": {
+    "name": "Axiom"
+  },
+  "djangoproject.com": {
+    "name": "Django",
+    "color": "#092E20"
+  },
+  "zeabur.com": {
+    "name": "Zeabur"
+  },
+  "metamask.io": {
+    "name": "MetaMask"
+  },
+  "ui.shadcn.com": {
+    "name": "shadcn/ui",
+    "color": "#000000"
+  },
+  "put.io": {
+    "name": "putio"
+  },
+  "pinterest.com": {
+    "name": "Pinterest",
+    "color": "#BD081C"
+  },
+  "reflex.dev": {
+    "name": "Reflex",
+    "color": "#6E56CF"
+  },
+  "linux.org": {
+    "name": "Linux",
+    "color": "#FCC624"
+  },
+  "axure.com": {
+    "name": "Axure"
+  },
+  "penpot.app": {
+    "name": "Penpot",
+    "color": "#000000"
+  },
+  "sketch.com": {
+    "name": "Sketch",
+    "color": "#F7B500"
+  },
+  "gimp.org": {
+    "name": "Gimp",
+    "color": "#8C8073"
+  },
+  "ubuntu.com": {
+    "name": "Ubuntu",
+    "color": "#E95420"
+  },
+  "cypress.io": {
+    "name": "Cypress",
+    "color": "#69D3A7"
+  },
+  "reddit.com": {
+    "name": "Reddit",
+    "color": "#FF4500"
+  },
+  "monkeytype.com": {
+    "name": "Monkeytype",
+    "color": "#E2B714"
+  },
+  "shopify.com": {
+    "name": "Shopify",
+    "color": "#7AB55C"
+  },
+  "webflow.com": {
+    "name": "Webflow",
+    "color": "#146EF5"
+  },
+  "sky.com": {
+    "name": "sky",
+    "color": "#0072C9"
+  },
+  "airbnb.com": {
+    "name": "Airbnb",
+    "color": "#FF5A5F"
+  },
+  "uber.com": {
+    "name": "Uber",
+    "color": "#000000"
+  },
+  "gmail.com": {
+    "name": "Gmail",
+    "color": "#EA4335"
+  },
+  "slack.com": {
+    "name": "Slack"
+  },
+  "snapchat.com": {
+    "name": "Snapchat",
+    "color": "#FFFC00"
+  },
+  "ebay.com": {
+    "name": "Ebay",
+    "color": "#E53238"
+  },
+  "ibm.com": {
+    "name": "IBM"
+  },
+  "trustpilot.com": {
+    "name": "TrustPilot",
+    "color": "#00B67A"
+  },
+  "raycast.com": {
+    "name": "Raycast",
+    "color": "#FF6363"
+  },
+  "flowlauncher.com": {
+    "name": "Flow Launcher"
+  },
+  "hackthebox.com": {
+    "name": "Hack The Box",
+    "color": "#9FEF00"
+  },
+  "procure.biz": {
+    "name": "Procure"
+  },
+  "julialang.org": {
+    "name": "Julia",
+    "color": "#9558B2"
+  },
+  "swc.rs": {
+    "name": "SWC",
+    "color": "#F8C457"
+  },
+  "playstation.com": {
+    "name": "PlayStation",
+    "color": "#0070D1"
+  },
+  "xbox.com": {
+    "name": "Xbox"
+  },
+  "perplexity.ai": {
+    "name": "Perplexity AI"
+  },
+  "spring.io": {
+    "name": "Spring",
+    "color": "#6DB33F"
+  },
+  "directus.io": {
+    "name": "Directus",
+    "color": "#263238"
+  },
+  "pnpm.io": {
+    "name": "Pnpm",
+    "color": "#F69220"
+  },
+  "svgl.app": {
+    "name": "Svgl"
+  },
+  "idx.dev": {
+    "name": "Google Idx"
+  },
+  "remix.run": {
+    "name": "Remix",
+    "color": "#000000"
+  },
+  "store.steampowered.com": {
+    "name": "Steam",
+    "color": "#000000"
+  },
+  "epicgames.com": {
+    "name": "Epic Games",
+    "color": "#313131"
+  },
+  "tabby.sh": {
+    "name": "Tabby"
+  },
+  "1password.com": {
+    "name": "1Password",
+    "color": "#145FE4"
+  },
+  "flask.palletsprojects.com": {
+    "name": "Flask",
+    "color": "#3BABC3"
+  },
+  "alacritty.org": {
+    "name": "Alacritty",
+    "color": "#F46D01"
+  },
+  "qt.io": {
+    "name": "Qt",
+    "color": "#41CD52"
+  },
+  "bitwarden.com": {
+    "name": "Bitwarden",
+    "color": "#175DDC"
+  },
+  "voicemod.net": {
+    "name": "Voicemod"
+  },
+  "neovim.io": {
+    "name": "Neovim",
+    "color": "#57A143"
+  },
+  "pitch.com": {
+    "name": "Pitch"
+  },
+  "biomejs.dev": {
+    "name": "Biomejs"
+  },
+  "gradio.app": {
+    "name": "Gradio",
+    "color": "#F97316"
+  },
+  "stability.ai": {
+    "name": "Stability AI"
+  },
+  "android.com": {
+    "name": "Android",
+    "color": "#3DDC84"
+  },
+  "sentry.io": {
+    "name": "Sentry",
+    "color": "#362D59"
+  },
+  "grafana.com": {
+    "name": "Grafana",
+    "color": "#F46800"
+  },
+  "notion.so": {
+    "name": "Notion",
+    "color": "#000000"
+  },
+  "litecoin.org": {
+    "name": "Litecoin",
+    "color": "#A6A9AA"
+  },
+  "elysiajs.com": {
+    "name": "ElysiaJS"
+  },
+  "tensorflow.org": {
+    "name": "TensorFlow",
+    "color": "#FF6F00"
+  },
+  "midday.ai": {
+    "name": "Midday"
+  },
+  "replicate.com": {
+    "name": "Replicate",
+    "color": "#000000"
+  },
+  "markdownguide.org": {
+    "name": "Markdown",
+    "color": "#000000"
+  },
+  "radix-ui.com": {
+    "name": "Radix UI",
+    "color": "#161618"
+  },
+  "web.dev": {
+    "name": "Web.dev"
+  },
+  "swr.vercel.app": {
+    "name": "SWR",
+    "color": "#000000"
+  },
+  "refine.dev": {
+    "name": "Refine",
+    "color": "#14141F"
+  },
+  "music.youtube.com": {
+    "name": "Youtube Music",
+    "color": "#FF0000"
+  },
+  "tidal.com": {
+    "name": "TIDAL",
+    "color": "#000000"
+  },
+  "obsproject.com": {
+    "name": "OBS"
+  },
+  "stackoverflow.com": {
+    "name": "Stack Overflow",
+    "color": "#F58025"
+  },
+  "tiktok.com": {
+    "name": "TikTok",
+    "color": "#000000"
+  },
+  "ngrok.com": {
+    "name": "Ngrok",
+    "color": "#1F1E37"
+  },
+  "lemonsqueezy.com": {
+    "name": "Lemon Squeezy",
+    "color": "#FFC233"
+  },
+  "asana.com": {
+    "name": "Asana",
+    "color": "#F06A6A"
+  },
+  "upleveled.io": {
+    "name": "UpLeveled"
+  },
+  "zoom.us": {
+    "name": "Zoom",
+    "color": "#0B5CFF"
+  },
+  "tina.io": {
+    "name": "Tina",
+    "color": "#EC4815"
+  },
+  "nextjs.org": {
+    "name": "Next.js",
+    "color": "#000000"
+  },
+  "mistral.ai": {
+    "name": "Mistral AI",
+    "color": "#FA520F"
+  },
+  "huggingface.co": {
+    "name": "Hugging Face",
+    "color": "#FFD21E"
+  },
+  "nodejs.org": {
+    "name": "Node.js",
+    "color": "#5FA04E"
+  },
+  "raindrop.io": {
+    "name": "Raindrop.io"
+  },
+  "to-do.office.com": {
+    "name": "Microsoft Todo"
+  },
+  "manifest.build": {
+    "name": "Manifest"
+  },
+  "supabase.com": {
+    "name": "Supabase",
+    "color": "#3FCF8E"
+  },
+  "gleam.run": {
+    "name": "Gleam",
+    "color": "#FFAFF3"
+  },
+  "flowbite.com": {
+    "name": "Flowbite"
+  },
+  "hume.ai": {
+    "name": "Hume AI"
+  },
+  "resend.com": {
+    "name": "Resend",
+    "color": "#000000"
+  },
+  "layers.to": {
+    "name": "Layers"
+  },
+  "exome.dev": {
+    "name": "Exome"
+  },
+  "poper.ai": {
+    "name": "Poper"
+  },
+  "dub.co": {
+    "name": "Dub"
+  },
+  "turso.tech": {
+    "name": "Turso",
+    "color": "#4FF8D2"
+  },
+  "rela.dev": {
+    "name": "RelaGit"
+  },
+  "create.t3.gg": {
+    "name": "T3 Stack"
+  },
+  "music.apple.com": {
+    "name": "Apple Music",
+    "color": "#FA243C"
+  },
+  "behance.net": {
+    "name": "Behance",
+    "color": "#1769FF"
+  },
+  "fonts.adobe.com": {
+    "name": "Adobe Fonts"
+  },
+  "stock.adobe.com": {
+    "name": "Adobe Stock"
+  },
+  "ygeeker.com": {
+    "name": "YGeeker"
+  },
+  "postcss.org": {
+    "name": "PostCSS",
+    "color": "#DD3A0A"
+  },
+  "todoist.com": {
+    "name": "Todoist",
+    "color": "#E44332"
+  },
+  "apidog.com": {
+    "name": "Apidog"
+  },
+  "chartjs.org": {
+    "name": "Chart.js",
+    "color": "#FF6384"
+  },
+  "json-schema.org": {
+    "name": "JSON Schema"
+  },
+  "v0.dev": {
+    "name": "v0",
+    "color": "#000000"
+  },
+  "firebase.google.com": {
+    "name": "Firebase",
+    "color": "#DD2C00"
+  },
+  "prettier.io": {
+    "name": "Prettier",
+    "color": "#F7B93E"
+  },
+  "leapwallet.io": {
+    "name": "Leap Wallet"
+  },
+  "nx.dev": {
+    "name": "Nx",
+    "color": "#0C0C0D"
+  },
+  "colab.research.google.com": {
+    "name": "Google Colaboratory"
+  },
+  "raspberrypi.com": {
+    "name": "Raspberry PI",
+    "color": "#A22846"
+  },
+  "manz.dev": {
+    "name": "ManzDev"
+  },
+  "mediawiki.org": {
+    "name": "MediaWiki"
+  },
+  "carrd.co": {
+    "name": "Carrd",
+    "color": "#596CAF"
+  },
+  "claude.ai": {
+    "name": "Claude AI"
+  },
+  "unocss.dev": {
+    "name": "UnoCSS",
+    "color": "#333333"
+  },
+  "trpc.io": {
+    "name": "tRPC",
+    "color": "#2596BE"
+  },
+  "blueskyweb.xyz": {
+    "name": "Bluesky",
+    "color": "#1185FE"
+  },
+  "orm.drizzle.team": {
+    "name": "Drizzle ORM"
+  },
+  "daily.dev": {
+    "name": "daily.dev",
+    "color": "#CE3DF3"
+  },
+  "pola.rs": {
+    "name": "Polars",
+    "color": "#0075FF"
+  },
+  "zed.dev": {
+    "name": "Zed"
+  },
+  "polar.sh": {
+    "name": "Polar"
+  },
+  "bolt.new": {
+    "name": "bolt"
+  },
+  "json.org": {
+    "name": "JSON",
+    "color": "#000000"
+  },
+  "nuqs.47ng.com": {
+    "name": "nuqs"
+  },
+  "soundcloud.com": {
+    "name": "SoundCloud",
+    "color": "#FF5500"
+  },
+  "mermaid.js.org": {
+    "name": "Mermaid",
+    "color": "#FF3670"
+  },
+  "uxanarangel.com": {
+    "name": "UXAnaRangel"
+  },
+  "posthog.com": {
+    "name": "PostHog",
+    "color": "#000000"
+  },
+  "lottielab.com": {
+    "name": "Lottielab"
+  },
+  "typegpu.com": {
+    "name": "TypeGPU"
+  },
+  "dotnet.microsoft.com": {
+    "name": "Microsoft .NET"
+  },
+  "dotenvx.com": {
+    "name": "dotenvx"
+  },
+  "motion.dev": {
+    "name": "Motion"
+  },
+  "keycloak.org": {
+    "name": "Keycloak",
+    "color": "#4D4D4D"
+  },
+  "deepseek.com": {
+    "name": "DeepSeek",
+    "color": "#5786FE"
+  },
+  "shiki.style": {
+    "name": "Shiki"
+  },
+  "dropbox.com": {
+    "name": "Dropbox",
+    "color": "#0061FF"
+  },
+  "openwebui.com": {
+    "name": "Open WebUI"
+  },
+  "base-ui.com": {
+    "name": "Base UI",
+    "color": "#EDEDED"
+  },
+  "vercel.com": {
+    "name": "Vercel",
+    "color": "#000000"
+  },
+  "modelcontextprotocol.io": {
+    "name": "Model Context Protocol",
+    "color": "#000000"
+  },
+  "socket.io": {
+    "name": "Socket.IO",
+    "color": "#010101"
+  },
+  "ant.design": {
+    "name": "Ant Design",
+    "color": "#0170FE"
+  },
+  "vscodium.com": {
+    "name": "VSCodium",
+    "color": "#2F80ED"
+  },
+  "zen-browser.app": {
+    "name": "Zen Browser",
+    "color": "#F76F53"
+  },
+  "gemini.google.com": {
+    "name": "Gemini"
+  },
+  "chat.qwenlm.ai": {
+    "name": "Qwen",
+    "color": "#6950EF"
+  },
+  "inflection.ai": {
+    "name": "Inflection AI"
+  },
+  "d3js.org": {
+    "name": "D3.js"
+  },
+  "anthropic.com": {
+    "name": "Anthropic",
+    "color": "#191919"
+  },
+  "replit.com": {
+    "name": "Replit",
+    "color": "#F26207"
+  },
+  "magicui.design": {
+    "name": "Magic UI"
+  },
+  "webcomponents.org": {
+    "name": "Web Components"
+  },
+  "designali.in": {
+    "name": "Designali"
+  },
+  "curseforge.com": {
+    "name": "CurseForge",
+    "color": "#F16436"
+  },
+  "ghostty.org": {
+    "name": "Ghostty",
+    "color": "#3551F3"
+  },
+  "better-auth.com": {
+    "name": "Better Auth",
+    "color": "#FFFFFF"
+  },
+  "buymeacoffee.com": {
+    "name": "Buy Me a Coffee",
+    "color": "#FFDD00"
+  },
+  "github.com": {
+    "name": "GitHub",
+    "color": "#181717"
+  },
+  "firebase.studio": {
+    "name": "Firebase Studio"
+  },
+  "dingocoin.com": {
+    "name": "Dingocoin"
+  },
+  "heroui.com": {
+    "name": "HeroUI",
+    "color": "#000000"
+  },
+  "convex.dev": {
+    "name": "Convex",
+    "color": "#EE342F"
+  },
+  "clerk.com": {
+    "name": "Clerk",
+    "color": "#6C47FF"
+  },
+  "terraform.io": {
+    "name": "Terraform",
+    "color": "#844FBA"
+  },
+  "rspack.rs": {
+    "name": "Rspack"
+  },
+  "rsbuild.rs": {
+    "name": "Rsbuild"
+  },
+  "react-wheel-picker.chanhdai.com": {
+    "name": "React Wheel Picker"
+  },
+  "cpanel.net": {
+    "name": "cPanel",
+    "color": "#FF6C2C"
+  },
+  "lovable.dev": {
+    "name": "Lovable"
+  },
+  "getmocha.com": {
+    "name": "Mocha",
+    "color": "#8D6748"
+  },
+  "openrouter.ai": {
+    "name": "OpenRouter",
+    "color": "#94A3B8"
+  },
+  "openhunts.com": {
+    "name": "OpenHunts"
+  },
+  "kokonutui.com": {
+    "name": "Kokonut UI"
+  },
+  "cloud.google.com": {
+    "name": "Google Cloud",
+    "color": "#4285F4"
+  },
+  "zulip.com": {
+    "name": "Zulip",
+    "color": "#6492FE"
+  },
+  "effect.website": {
+    "name": "Effect TS"
+  },
+  "ark-ui.com": {
+    "name": "Ark UI"
+  },
+  "mantine.dev": {
+    "name": "Mantine",
+    "color": "#339AF0"
+  },
+  "eslint.org": {
+    "name": "ESLint",
+    "color": "#4B32C3"
+  },
+  "kafka.apache.org": {
+    "name": "Apache Kafka",
+    "color": "#231F20"
+  },
+  "plainsignal.com": {
+    "name": "PlainSignal"
+  },
+  "heptabase.com": {
+    "name": "Heptabase"
+  },
+  "unjs.io": {
+    "name": "UnJS",
+    "color": "#ECDC5A"
+  },
+  "powersync.com": {
+    "name": "PowerSync"
+  },
+  "n8n.io": {
+    "name": "n8n",
+    "color": "#FF91AC"
+  },
+  "kibo-ui.com": {
+    "name": "Kibo UI"
+  },
+  "ahrefs.com": {
+    "name": "Ahrefs"
+  },
+  "intelloai.com": {
+    "name": "Intello"
+  },
+  "kilocode.ai": {
+    "name": "Kilo Code"
+  },
+  "cursor.com": {
+    "name": "Cursor",
+    "color": "#000000"
+  },
+  "lottiefiles.com": {
+    "name": "LottieFiles",
+    "color": "#00DDB3"
+  },
+  "mintlify.com": {
+    "name": "Mintlify",
+    "color": "#18E299"
+  },
+  "qdrant.tech": {
+    "name": "Qdrant",
+    "color": "#DC244C"
+  },
+  "travelperk.com": {
+    "name": "TravelPerk"
+  },
+  "sanity.io": {
+    "name": "Sanity",
+    "color": "#0D0E12"
+  },
+  "nginx.org": {
+    "name": "Nginx",
+    "color": "#009639"
+  },
+  "soldera.org": {
+    "name": "Soldera"
+  },
+  "dribbble.com": {
+    "name": "Dribbble",
+    "color": "#EA4C89"
+  },
+  "paper.design": {
+    "name": "Paper"
+  },
+  "dodopayments.com": {
+    "name": "Dodo Payments",
+    "color": "#C6FE1E"
+  },
+  "formance.com": {
+    "name": "Formance"
+  },
+  "bklit.com": {
+    "name": "Bklit"
+  },
+  "intlayer.org": {
+    "name": "Intlayer"
+  },
+  "goil.app": {
+    "name": "Goil"
+  },
+  "vitejs.dev": {
+    "name": "Vite",
+    "color": "#9135FF"
+  },
+  "vitest.dev": {
+    "name": "Vitest",
+    "color": "#00FF74"
+  },
+  "oxc.rs": {
+    "name": "Oxc",
+    "color": "#00F7F1"
+  },
+  "rolldown.rs": {
+    "name": "Rolldown",
+    "color": "#FF4100"
+  },
+  "voidzero.dev": {
+    "name": "VoidZero"
+  },
+  "tembo.io": {
+    "name": "Tembo"
+  },
+  "firecrawl.dev": {
+    "name": "Firecrawl"
+  },
+  "abacatepay.com": {
+    "name": "AbacatePay"
+  },
+  "calendar.google.com": {
+    "name": "Google Calendar",
+    "color": "#4285F4"
+  },
+  "meet.google.com": {
+    "name": "Google Meet",
+    "color": "#00897B"
+  },
+  "sheets.google.com": {
+    "name": "Google Sheets",
+    "color": "#34A853"
+  },
+  "slides.google.com": {
+    "name": "Google Slides",
+    "color": "#FBBC04"
+  },
+  "chat.google.com": {
+    "name": "Google Chat",
+    "color": "#34A853"
+  },
+  "analytics.google.com": {
+    "name": "Google Analytics",
+    "color": "#E37400"
+  },
+  "hotmart.com": {
+    "name": "Hotmart"
+  },
+  "office.com": {
+    "name": "Microsoft Office"
+  },
+  "midjourney.com": {
+    "name": "Midjourney"
+  },
+  "manus.ai": {
+    "name": "Manus"
+  },
+  "glideapps.com": {
+    "name": "Glide",
+    "color": "#18BED4"
+  },
+  "vlt.sh": {
+    "name": "vlt"
+  },
+  "opencode.ai": {
+    "name": "OpenCode",
+    "color": "#000000"
+  },
+  "openclaw.ai": {
+    "name": "OpenClaw"
+  },
+  "draculatheme.com": {
+    "name": "Dracula"
+  },
+  "render.com": {
+    "name": "Render",
+    "color": "#000000"
+  },
+  "xata.io": {
+    "name": "Xata"
+  },
+  "stripe.com": {
+    "name": "Stripe",
+    "color": "#635BFF"
+  },
+  "interfere.com": {
+    "name": "Interfere"
+  },
+  "orshot.com": {
+    "name": "Orshot"
+  },
+  "conductor.build": {
+    "name": "Conductor"
+  },
+  "leedlime.com": {
+    "name": "Leedlime"
+  },
+  "cerebras.ai": {
+    "name": "Cerebras"
+  },
+  "runframe.io": {
+    "name": "Runframe"
+  },
+  "nano.org": {
+    "name": "Nano",
+    "color": "#209CE9"
+  },
+  "photopea.com": {
+    "name": "Photopea",
+    "color": "#18A497"
+  },
+  "trello.com": {
+    "name": "Trello",
+    "color": "#0052CC"
+  },
+  "clickup.com": {
+    "name": "ClickUp",
+    "color": "#7B68EE"
+  },
+  "postqued.com": {
+    "name": "Postqued"
+  },
+  "grida.co": {
+    "name": "Grida"
+  },
+  "depot.dev": {
+    "name": "Depot"
+  },
+  "tanstack.com": {
+    "name": "TanStack",
+    "color": "#ECE8D1"
+  },
+  "mastra.ai": {
+    "name": "Mastra"
+  },
+  "retain.so": {
+    "name": "Retain"
+  },
+  "typesafe.ai": {
+    "name": "TypeSafe AI"
+  },
+  "cockroachlabs.com": {
+    "name": "Cockroach Labs",
+    "color": "#6933FF"
+  },
+  "logbrew.co": {
+    "name": "LogBrew"
+  },
+  "amux.ai": {
+    "name": "Amux AI"
+  },
+  "vite.dev": {
+    "name": "Vite",
+    "color": "#9135FF"
+  },
+  "notion.com": {
+    "name": "Notion",
+    "color": "#000000"
+  }
+}
