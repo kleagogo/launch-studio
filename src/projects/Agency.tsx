@@ -11,6 +11,8 @@ type Card = {
 };
 async function draw(p: Project, count: number) {
   const m = await media(p);
+  if (p.generated?.length && !m.plates[0])
+    throw Error("Generated artwork could not be decoded.");
   return Array.from({ length: count }, (_, j) => {
     const c = document.createElement("canvas");
     render(c, p, m, j % 3, Math.floor(j / 3));
@@ -40,6 +42,7 @@ export function Agency({
     [cards, set] = useState<Card[]>([]),
     [analysis, describe] = useState(""),
     [sources, cite] = useState<string[]>([]);
+  const completed = useRef(new Map<string, string>());
   const cache = useRef(new Map<string, string>());
   const control = useRef<AbortController | null>(null);
   useEffect(() => {
@@ -60,6 +63,9 @@ export function Agency({
       const initial = sheet(list);
       const { brand, feature, result, audience, problem } = brief;
       async function call(task: string, notes: string, image = initial) {
+        const checkpoint = ["strategy", "research", "direction"].includes(task);
+        if (checkpoint && completed.current.has(task))
+          return JSON.parse(completed.current.get(task)!);
         const res = await fetch("/api/vision", {
           method: "POST",
           signal: controller.signal,
@@ -82,6 +88,7 @@ export function Agency({
         });
         const data = await res.json();
         if (!res.ok) throw Error(data.error || "Request failed");
+        if (checkpoint) completed.current.set(task, JSON.stringify(data));
         return data;
       }
       async function verdict(cs: HTMLCanvasElement[]) {
@@ -152,7 +159,6 @@ export function Agency({
         const samples: Card[] = [],
           covers: HTMLCanvasElement[] = [];
         for (let i = 0; i < 3; i++) {
-          say("Creating original artwork " + (i + 1) + " of 3…");
           const idea: Concept = {
             ...plans[i],
             headline:
@@ -173,20 +179,8 @@ export function Agency({
             method: idea.style,
             posts: [{ ...idea, caption: "" }],
             headlines: [idea.headline],
-            generated: [
-              await paint(
-                base,
-                idea,
-                idea.scene,
-                "Avoid these other subjects: " +
-                  plans
-                    .filter((v: Concept) => v !== plans[i])
-                    .map((v: Concept) => v.scene)
-                    .join(" / "),
-              ),
-            ],
+            generated: [] as string[],
           };
-
           const [cover] = await draw(p, 1);
           covers.push(cover);
           samples.push({
@@ -196,8 +190,25 @@ export function Agency({
             review: { score: 0, fix: "Pending review" },
           });
         }
+        for (let i = 0; i < samples.length; i++) {
+          const card = samples[i];
+          say("Creating original artwork " + (i + 1) + " of 3…");
+          try {
+            const art = await paint(card.project, card.idea, card.idea.scene);
+            card.project.generated = [art];
+            const [cover] = await draw(card.project, 1);
+            covers[i] = cover;
+            samples[i] = {
+              ...card,
+              preview: cover.toDataURL("image/jpeg", 0.88),
+            };
+            set(samples.slice(0, i + 1));
+          } catch (error) {
+            if (controller.signal.aborted) return;
+            throw error;
+          }
+        }
         say("Comparing the three rendered concepts…");
-        set(samples);
         const reviews = await verdict(covers);
         set(samples.map((v, i) => ({ ...v, review: reviews[i] })));
         say("");
@@ -268,6 +279,11 @@ export function Agency({
   return (
     <section>
       <p role="status">{status}</p>
+      {!busy && status && (
+        <button className="backSite" onClick={() => void run()}>
+          Resume from failed step
+        </button>
+      )}
       <div className="threeCards">
         {cards.map((v, i) => (
           <article key={i}>

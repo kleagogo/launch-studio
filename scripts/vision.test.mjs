@@ -114,10 +114,12 @@ test("campaign strategy and paid illustration use separate bounded endpoints", a
     );
   const trace = [];
   t.mock.method(globalThis, "fetch", async (url, params) => {
+    if (url.endsWith("/models"))
+      return Response.json({ data: [{ id: "gpt-image-2" }] });
     const body = JSON.parse(params.body);
     trace.push(url);
-    if (body.model === "gpt-image-1.5") {
-      assert.equal(body.n, 1);
+    if (body.model === "gpt-image-2") {
+      assert.equal(body.n, undefined);
       return Response.json({ data: [{ b64_json: bytes.toString("base64") }] });
     }
     const content = {
