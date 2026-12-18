@@ -47,6 +47,11 @@ The browser tries to refresh the public Rebrand, Branding Style Guides and Curat
 
 The ranking code in src/projects/research.ts compares the brief, related terms, pins and measured studies. It keeps 40 leads with a cap of nine per provider. Each direction pairs a measured reference with a different source. A listing match alone does not establish a visual match. The interface distinguishes name matches, cross-category studies and measured thumbnails. Route order also depends on the available proof, launch goal and saved preferences. The six hand-authored studies can override the automatic treatment.
 
-Run node scripts/measure-library.mjs to rebuild thumbnail statistics. The checked-in profiles cover 64 public listing images. Palette, edge density and focal third describe the thumbnail only. No source artwork is bundled by this step. This is deterministic retrieval and procedural illustration with a small variation by round. It does not train a model or inspect every linked case study.
+Run node scripts/measure-library.mjs to rebuild thumbnail statistics. The checked-in profiles cover 55 public listing images. Palette, edge density and focal third describe the thumbnail only. No source artwork is bundled by this step. This is deterministic retrieval and procedural illustration with a small variation by round. It does not train a model or inspect every linked case study.
 
 Run `node scripts/refresh-library.mjs` to refresh link metadata from public landing pages or provide a directory of saved HTML files named by hostname as its first argument. The refresh is independent of the authenticated MCP bridge. Review source terms before refreshing. Run `node --test scripts/projects.test.mjs` before rebuilding the previews.
+
+
+## Editorial research for the local AI workflow
+
+Run `node scripts/editorial.mjs` to refresh public listing metadata from The Brand Identity, BP&O and Fonts In Use. It accepts a directory of saved listing HTML files named by hostname with the .html extension. The manifest contains 41 entries, storing links, dominant color and image entropy. No original pixels are checked in. The run selects editorial references by brief terms and rotates the remaining picks. It combines these with the measured library index. The server fetches only manifest images for reference analysis and drops tiny or unavailable files. A review round excludes all previously attempted reference URLs. Are.na and Cosmos are not connected in this workflow.

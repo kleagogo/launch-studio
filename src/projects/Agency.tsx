@@ -3,64 +3,81 @@ import { useEffect, useRef, useState } from "react";
 import { media, type Project } from "./director";
 import { render } from "./art";
 import { sheet } from "./Vision";
-import type { Concept, Post, Review } from "./agents";
-type Card = {
-  project: Project;
-  idea: Concept;
-  preview: string;
-  review: Review;
+import { BrandStudy, type Board, type Study } from "./BrandStudy";
+import { renderIdentity } from "./identity";
+import { shortlist, referencesFor, replacementSet } from "./territories";
+import type { Concept, Review, Territory } from "./agents";
+
+type Candidate = {
+  board: Board;
+  canvases: HTMLCanvasElement[];
+  art: string;
+  territory: Territory;
 };
-async function draw(p: Project, count: number) {
-  const m = await media(p);
-  if (p.generated?.length && !m.plates[0])
-    throw Error("Generated artwork could not be decoded.");
-  return Array.from({ length: count }, (_, j) => {
-    const c = document.createElement("canvas");
-    render(c, p, m, j % 3, Math.floor(j / 3));
-    return c;
-  });
-}
-const worlds = [
-  "Lead with the user's lived problem",
-  "Show how the product changes the workflow",
-  "Make the outcome tangible with a surprising metaphor",
-];
-export function Agency({
-  brief,
-  ideas,
-  refs,
-  finish,
-  locked,
-}: {
+type Props = {
   brief: Project;
   ideas: Project[];
   refs: string[];
-  finish: (p: Project) => void;
-  locked: Record<string, boolean>;
-}) {
-  const [status, say] = useState(""),
-    [busy, wait] = useState(false),
-    [cards, set] = useState<Card[]>([]),
-    [analysis, describe] = useState(""),
-    [sources, cite] = useState<string[]>([]);
-  const [history, saveVotes] = useState<Vote[]>(() => {
-    try {
-      return JSON.parse(localStorage.getItem("studio-votes-v1") || "[]");
-    } catch {
-      return [];
-    }
-  });
+  grant?: string;
+};
+type Research = {
+  studies: Study[];
+  territories: Territory[];
+  observations: string;
+  borrow: string;
+  avoid: string;
+};
+const feedbackKey = "studio-votes-v1";
+function history() {
+  try {
+    const list = JSON.parse(localStorage.getItem(feedbackKey) || "[]");
+    return Array.isArray(list)
+      ? (list
+          .filter((v) => typeof v?.style === "string")
+          .slice(0, 40) as Vote[])
+      : [];
+  } catch {
+    return [];
+  }
+}
+async function sketch(ideas: Project[]) {
+  const list = await Promise.all(
+    ideas.map(async (p) => {
+      const materials = await media(p);
+      return Array.from({ length: 3 }, (_, i) => {
+        const canvas = document.createElement("canvas");
+        render(canvas, p, materials, i, 0);
+        return canvas;
+      });
+    }),
+  );
+  return sheet(list.flat());
+}
+function contact(set: Candidate[]) {
+  return sheet(set.flatMap((v) => v.canvases));
+}
+function distinct(ideas: Concept[]) {
+  return (
+    new Set(ideas.map((v) => v.scene.trim().toLowerCase())).size === 3 &&
+    new Set(ideas.map((v) => v.proposition.trim().toLowerCase())).size === 3
+  );
+}
+export function Agency({ brief, ideas, refs, grant }: Props) {
+  const [status, say] = useState("Reading the product…"),
+    [failed, fail] = useState(false),
+    [cards, set] = useState<Board[]>([]),
+    [votes, save] = useState(history);
+  const [summary, describe] = useState("");
+  const completed = useRef(new Map<string, string>());
+  const control = useRef<AbortController | null>(null);
   const brandId = brief.url || brief.brand;
   function vote(idea: Concept, liked: boolean) {
-    const next = remember(history, brandId, idea, liked);
-    saveVotes(next);
+    const next = remember(votes, brandId, idea, liked);
+    save(next);
     try {
-      localStorage.setItem("studio-votes-v1", JSON.stringify(next));
+      localStorage.setItem(feedbackKey, JSON.stringify(next));
     } catch {}
   }
-  const completed = useRef(new Map<string, string>());
-  const cache = useRef(new Map<string, string>());
-  const control = useRef<AbortController | null>(null);
   useEffect(() => {
     const timer = setTimeout(() => void run(), 0);
     return () => {
@@ -68,33 +85,34 @@ export function Agency({
       control.current?.abort();
     };
   }, []);
-  async function run(chosen?: Card) {
+  async function run() {
     const controller = new AbortController();
     control.current = controller;
-    wait(true);
+    fail(false);
+    const { brand, feature, result, audience, problem } = brief;
+    const site = brief.screens.find((v) => v.startsWith("data:image/jpeg"));
     try {
-      say("Reading the product and its audience…");
-      const list = (await Promise.all(ideas.map((p) => draw(p, 3)))).flat();
-      if (controller.signal.aborted) return;
-      const initial = sheet(list);
-      const { brand, feature, result, audience, problem } = brief;
+      const initial = await sketch(ideas);
       async function call(
         task: string,
-        notes: string,
+        notes: unknown,
         image = initial,
         pass = 0,
+        references: string[] = [],
+        slot = 0,
       ) {
-        const checkpoint = task !== "illustrate" && task !== "production";
-        const id = task + pass;
-        if (checkpoint && completed.current.has(id))
-          return JSON.parse(completed.current.get(id)!);
-        const res = await fetch("/api/vision", {
+        controller.signal.throwIfAborted();
+        const id = [task, pass, slot].join("-");
+        const cached = completed.current.get(id);
+        if (cached) return JSON.parse(cached);
+        const response = await fetch("/api/vision", {
           method: "POST",
           signal: controller.signal,
           redirect: "error",
           headers: {
             "X-Studio-Action": "directions",
             "Content-Type": "application/json",
+            ...(grant ? { "X-Studio-Run": grant } : {}),
           },
           body: JSON.stringify({
             task,
@@ -104,303 +122,247 @@ export function Agency({
             audience,
             problem,
             image,
-            notes: notes.slice(0, 2500),
-            references:
-              task === "research"
-                ? [...new Set(refs)].slice(pass * 3, pass * 3 + 3)
-                : [],
+            references,
+            campaign: task === "strategy" ? site : undefined,
+            notes: typeof notes === "string" ? notes : JSON.stringify(notes),
           }),
         });
-        const data = await res.json();
-        if (!res.ok) throw Error(data.error || "Request failed");
-        if (checkpoint) completed.current.set(id, JSON.stringify(data));
+        const data = await response.json();
+        if (!response.ok)
+          throw Error(data.error || "The studio could not complete this step.");
+        if (task === "verdict" && data.reviews?.length !== 3)
+          throw Error("The critic missed a direction.");
+        if (task === "direction" && !distinct(data.ideas))
+          throw Error(
+            "The director repeated a premise. No images were requested for this pass.",
+          );
+        if (task === "research") shortlist(data.territories);
+        completed.current.set(id, JSON.stringify(data));
         return data;
       }
-      async function verdict(cs: HTMLCanvasElement[], pass = 0) {
-        const { reviews } = await call(
-          "verdict",
-          "Score " + cs.length + " panels in row order.",
-          sheet(cs),
-          pass,
-        );
-        if (reviews.length !== cs.length) {
-          completed.current.delete("verdict" + pass);
-          throw Error("Review panel count mismatch.");
-        }
-        return reviews as Review[];
-      }
-      async function paint(p: Project, idea: Concept, scene: string, fix = "") {
-        const prompt = [
-          p.brand,
-          p.feature,
-          p.ground,
-          p.accent,
-          idea.style,
-          scene,
-          fix,
-        ].join(" | ");
-        const prior = cache.current.get(prompt);
-        if (prior) return prior;
-        const { art } = await call("illustrate", prompt);
-        cache.current.set(prompt, art);
-        return art as string;
-      }
-      if (!chosen) {
-        say("Analysing the audience and product promise…");
-        const strategy = await call(
-          "strategy",
-          [
-            brief.stage,
-            brief.goal,
-            brief.url,
-            brief.sourceFont,
-            brief.ground,
-            brief.accent,
-            brief.feedback,
-            brief.notes,
-          ].join(" "),
-        );
-        say("Comparing the brief with library images…");
-        const research = await call("research", JSON.stringify(strategy));
-        cite(research.sources);
-        describe(
-          strategy.positioning + " " + strategy.keep + " " + research.borrow,
-        );
-        say("Developing three independent creative concepts…");
-        const { ideas: plans } = await call(
-          "direction",
-          JSON.stringify([
-            worlds,
-            { preferences: taste(history, brandId) },
-            strategy.positioning,
-            strategy.keep,
-            research.avoid?.slice(0, 180),
-            research.observations,
-            research.borrow,
-          ]),
-        );
-        if (
-          new Set(plans.map((v: Concept) => v.scene.trim().toLowerCase()))
-            .size !== 3
-        )
-          throw Error(
-            "The concepts shared a scene. Stopped before image billing.",
-          );
-        const samples: Card[] = [],
-          covers: HTMLCanvasElement[] = [];
-        for (let i = 0; i < 3; i++) {
-          const idea: Concept = {
-            ...plans[i],
-            headline:
-              locked.hook && brief.hook ? brief.hook : plans[i].headline,
-            style: plans[i].style,
-            layout: ["split", "frame", "bleed"][i],
-          };
-          const base = {
-            ...ideas[i],
-            ground: locked.ground ? brief.ground : idea.ground,
-            accent: locked.accent ? brief.accent : idea.accent,
-            typeface: locked.typeface ? brief.typeface : idea.typeface,
-          };
-          const p = {
-            ...base,
-            direction: idea.name,
-            rationale: idea.reason,
-            method: idea.style,
-            posts: [{ ...idea, caption: "" }],
-            headlines: [idea.headline],
-            generated: [] as string[],
-          };
-          const [cover] = await draw(p, 1);
-          covers.push(cover);
-          samples.push({
-            project: p,
-            idea,
-            preview: cover.toDataURL("image/jpeg", 0.88),
-            review: { score: 0, repetitive: false, fix: "Pending review" },
-          });
-        }
-        for (let i = 0; i < samples.length; i++) {
-          const card = samples[i];
-          say("Creating original artwork " + (i + 1) + " of 3…");
-          try {
-            const art = await paint(card.project, card.idea, card.idea.scene);
-            card.project.generated = [art];
-            const [cover] = await draw(card.project, 1);
-            covers[i] = cover;
-            samples[i] = {
-              ...card,
-              preview: cover.toDataURL("image/jpeg", 0.88),
-            };
-            set(samples.slice(0, i + 1));
-          } catch (error) {
-            if (controller.signal.aborted) return;
-            throw error;
-          }
-        }
-        say("Comparing the three rendered concepts…");
-        const reviews = await verdict(covers);
-        const art = samples.map((v) => v.project.generated![0]);
-        const rejected = weak(reviews, art);
-        if (rejected.length) {
-          say(
-            "Checking different references for " +
-              rejected.length +
-              " weak or repeated concepts…",
-          );
-          const contact = sheet(covers);
-          const critique = rejected.map((i) => ({
-            slot: i + 1,
-            reason: reviews[i].fix.slice(0, 220),
-            avoid: plans[i].scene.slice(0, 120),
-          }));
-          const other = await call(
-            "research",
-            JSON.stringify({ critique, positioning: strategy.positioning }),
-            contact,
-            1,
-          );
-          const { ideas: alternatives } = await call(
-            "direction",
-            JSON.stringify({
-              revision: critique,
-              adopt: other.borrow,
-              avoid: other.avoid.slice(0, 190),
-              preferences: taste(history, brandId),
-            }),
-            contact,
-            1,
-          );
-          const trial = samples.slice(),
-            renders = covers.slice();
-          for (const i of rejected) {
-            say(
-              "Reworking direction " +
-                (i + 1) +
-                " with a different visual idea…",
-            );
-            const idea: Concept = {
-              ...alternatives[i],
-              layout: samples[i].idea.layout,
-            };
-            const p = {
-              ...samples[i].project,
-              ground: idea.ground,
-              accent: idea.accent,
-              typeface: idea.typeface,
-              direction: idea.name,
-              rationale: idea.reason,
-              method: idea.style,
-              headlines: [idea.headline],
-              posts: [{ ...idea, caption: "" }],
-            };
-            p.generated = [
-              await paint(
-                p,
-                idea,
-                idea.scene,
-                "Replacement for slot " + (i + 1) + ". " + reviews[i].fix,
-              ),
-            ];
-            [renders[i]] = await draw(p, 1);
-            trial[i] = {
-              ...samples[i],
-              idea,
-              project: p,
-              preview: renders[i].toDataURL("image/jpeg", 0.88),
-            };
-          }
-          say("Comparing the revised artwork with the first set…");
-          const scores = await verdict(renders, 1);
-          for (const i of rejected) {
-            const candidate = trial[i].project.generated![0];
-            if (
-              !art.includes(candidate) &&
-              improve(reviews[i], scores[i], art.indexOf(art[i]) !== i)
-            ) {
-              samples[i] = trial[i];
-              reviews[i] = scores[i];
-              art[i] = candidate;
-            }
-          }
-        }
-        set(samples.map((v, i) => ({ ...v, review: reviews[i] })));
-        const remaining = weak(reviews, art);
+      say("Identifying the audience, alternatives and business promise…");
+      const strategy = await call("strategy", {
+        site: brief.url,
+        source: brief.notes.slice(0, 5500),
+        font: brief.sourceFont,
+        colors: brief.evidenceColors,
+        hasSiteMedia: !!site,
+      });
+      const tried: string[] = [];
+      async function develop(
+        pass: number,
+        critique: unknown[],
+        image: string,
+        previous?: Territory[],
+        slots: number[] = [],
+      ) {
         say(
-          remaining.length
-            ? "After one revision round, direction " +
-                remaining.map((i) => i + 1).join(", ") +
-                " still needs work."
-            : "",
+          pass
+            ? "Looking for new references to address the critique…"
+            : "Comparing library imagery and exploring 12 strategies…",
         );
-      } else {
-        const { project, idea } = chosen;
-        say("Writing channel-specific stories and planning each scene…");
-        const posts: Post[] = (
-          await call(
-            "production",
-            JSON.stringify([idea, analysis, chosen.review]),
-          )
-        ).posts;
-        posts[0] = {
-          ...posts[0],
-          headline: idea.headline,
-          layout: idea.layout,
-          scene: idea.scene,
-        };
-        const p = {
-          ...project,
-          posts,
-          generated: [...project.generated!],
-          headlines: posts.slice(0, 3).map((v) => v.headline),
-          story: posts.slice(0, 3).map((v) => v.scene),
-        };
-        const end = (await media(p)).shots.length ? 9 : 12;
-        for (let j = 1; j < end; j++) {
-          say("Producing visual " + (j + 1) + " of " + end + "…");
-          p.generated.push(await paint(p, idea, posts[j].scene));
+        const urls = referencesFor(
+          [
+            brand,
+            feature,
+            strategy.positioning,
+            strategy.audience,
+            JSON.stringify(critique),
+          ].join(" "),
+          refs,
+          tried,
+        );
+        tried.push(...urls);
+        const research: Research = await call(
+          "research",
+          { strategy, critique },
+          image,
+          pass,
+          urls,
+        );
+        const territories = previous
+          ? replacementSet(research.territories, previous, slots)
+          : shortlist(research.territories);
+        const evidence = research.studies.map((v) => v.url);
+        if (!pass)
+          describe(
+            strategy.positioning +
+              " · 12 strategies compared · " +
+              evidence.length +
+              " references inspected",
+          );
+        say(
+          pass
+            ? "Rewriting the weak directions…"
+            : "Developing three identities from the selected strategies…",
+        );
+        const direction = await call(
+          "direction",
+          {
+            strategy,
+            selected: territories,
+            observations: research.observations,
+            borrow: research.borrow,
+            avoid: research.avoid,
+            preferences: taste(votes, brandId),
+            revision: critique,
+          },
+          image,
+          pass,
+          evidence,
+        );
+        const plans = direction.ideas as Concept[];
+        const layouts = new Set<Concept["layout"]>(["split", "frame", "bleed"]);
+        for (const plan of plans) {
+          if (!layouts.has(plan.layout)) plan.layout = [...layouts][0];
+          layouts.delete(plan.layout);
         }
-        say("Reviewing all 12 rendered posts…");
-        let reviews = await verdict(await draw(p, 12));
-        const weak = reviews
-          .map((v, j) => ({ ...v, j }))
-          .filter((v) => v.j > 0 && v.j < end && v.score < 85)
-          .sort((a, b) => a.score - b.score)
-          .slice(0, 3);
-        if (weak.length) {
-          const originals = p.generated.slice();
-          for (const v of weak) {
-            say("Revising post " + (v.j + 1) + " after critique…");
-            p.generated[v.j] = await paint(p, idea, posts[v.j].scene, v.fix);
-          }
-          const revised = await verdict(await draw(p, 12));
-          for (const { j } of weak)
-            if (revised[j].score > reviews[j].score) reviews[j] = revised[j];
-            else p.generated[j] = originals[j];
-        }
-        p.audit = [
-          analysis,
-          ...sources,
-          ...reviews.map((r, j) => j + 1 + ". " + r.score + "/100 · " + r.fix),
-        ].join("\n");
-        finish(p);
+        return {
+          plans,
+          territories,
+          studies: research.studies,
+          seen: direction.sources as string[],
+        };
       }
-    } catch (e) {
+      async function make(
+        i: number,
+        pack: Awaited<ReturnType<typeof develop>>,
+        pass: number,
+        fix = "",
+      ): Promise<Candidate> {
+        const idea = pack.plans[i],
+          territory = pack.territories[i];
+        const source = pack.studies.find(
+          (v) => v.url === pack.seen[idea.reference - 1],
+        );
+        say(
+          pass
+            ? "Reworking direction " + (i + 1) + "…"
+            : "Making the visual system for " +
+                idea.name +
+                " (" +
+                (i + 1) +
+                "/3)…",
+        );
+        const prompt = {
+          brand,
+          product: feature?.slice(0, 450),
+          strategy: territory,
+          artDirection: idea.style,
+          palette: [idea.ground, idea.accent],
+          principle: source ? idea.lesson : undefined,
+          topLeft: idea.scene,
+          topRight: idea.scenes[0],
+          bottomLeft: idea.scenes[1],
+          bottomRight: idea.scenes[2],
+          fix,
+        };
+        const { art } = await call("illustrate", prompt, initial, pass, [], i);
+        const rendered = await renderIdentity(idea, brand, art, site);
+        const board: Board = {
+          idea,
+          source,
+          images: rendered.applications.map((v) =>
+            v.toDataURL("image/jpeg", 0.92),
+          ),
+          tiles: rendered.tiles,
+          site: rendered.site,
+          changed: !!pass,
+        };
+        return { board, art, canvases: rendered.applications, territory };
+      }
+      async function judge(set: Candidate[], pass: number) {
+        say(
+          "Checking product fit, legibility and repetition across nine applications…",
+        );
+        const sources = set.flatMap((v) =>
+          v.board.source ? [v.board.source.url] : [],
+        );
+        const data = await call(
+          "verdict",
+          {
+            strategy,
+            rows: set.map((v) => ({
+              strategy: v.territory,
+              headline: v.board.idea.headline,
+              voice: v.board.idea.voice,
+            })),
+            order: "3 rows, 3 applications per row. Exactly three scores.",
+          },
+          contact(set),
+          pass,
+          sources,
+        );
+        return data.reviews as Review[];
+      }
+      const first = await develop(0, [], initial),
+        samples: Candidate[] = [];
+      for (let i = 0; i < 3; i++) {
+        samples.push(await make(i, first, 0));
+        set(samples.map((v) => v.board));
+      }
+      const reviews = await judge(samples, 0);
+      const art = samples.map((v) => v.art);
+      const rejected = weak(reviews, art);
+      if (rejected.length) {
+        const critique = samples.map((v, i) => ({
+          slot: i + 1,
+          action: rejected.includes(i) ? "replace" : "protect",
+          promise: v.territory.promise,
+          medium: v.territory.medium,
+          subject: v.territory.subject,
+          critique: reviews[i].fix,
+        }));
+        const alternatives = await develop(
+          1,
+          critique,
+          contact(samples),
+          first.territories,
+          rejected,
+        );
+        const trials = samples.slice();
+        for (const i of rejected) {
+          alternatives.plans[i].layout = samples[i].board.idea.layout;
+          trials[i] = await make(i, alternatives, 1, reviews[i].fix);
+        }
+        const revised = await judge(trials, 1);
+        for (const i of rejected) {
+          const candidate = trials[i];
+          if (
+            !art.includes(candidate.art) &&
+            distinct(
+              samples.map((v, k) =>
+                k === i ? candidate.board.idea : v.board.idea,
+              ),
+            ) &&
+            improve(reviews[i], revised[i], art.indexOf(art[i]) !== i)
+          ) {
+            samples[i] = candidate;
+            reviews[i] = revised[i];
+            art[i] = candidate.art;
+          }
+        }
+      }
+      set(samples.map((v, i) => ({ ...v.board, review: reviews[i] })));
+      const remaining = weak(reviews, art);
       say(
-        controller.signal.aborted
-          ? "Stopped. Completed calls may be billed."
-          : e instanceof Error
-            ? e.message
-            : "Run failed.",
+        remaining.length
+          ? "Still below the review threshold · " +
+              remaining.map((i) => samples[i].board.idea.name).join(", ")
+          : "",
       );
-    } finally {
-      wait(false);
+    } catch (e) {
+      if (!controller.signal.aborted) {
+        fail(true);
+        say(e instanceof Error ? e.message : "Run failed.");
+      }
     }
   }
   return (
     <section>
+      <p>{summary}</p>
       <p role="status">{status}</p>
-      {!busy && status && !status.startsWith("After one") && (
+      {failed && (
         <button className="backSite" onClick={() => void run()}>
           Resume from failed step
         </button>
@@ -408,32 +370,23 @@ export function Agency({
       <div className="threeCards">
         {cards.map((v, i) => (
           <article key={i}>
-            <img src={v.preview} alt={v.idea.headline} />
-            <h2>{v.idea.name}</h2>
-            <p>{v.idea.reason}</p>
-            {!busy && v.review.fix !== "Pending review" && (
-              <>
-                <details>
-                  <summary>Critique · {v.review.score}/100</summary>
-                  <p>{v.review.fix}</p>
-                </details>
-                {[true, false].map((liked) => (
-                  <button
-                    className="tasteVote"
-                    key={String(liked)}
-                    aria-pressed={history.some(
-                      (h) =>
-                        h.brand === brandId &&
-                        h.style === v.idea.style &&
-                        h.liked === liked,
-                    )}
-                    onClick={() => vote(v.idea, liked)}
-                  >
-                    {liked ? "More like this" : "Less like this"}
-                  </button>
-                ))}
-              </>
-            )}
+            <BrandStudy board={v} />
+            {v.review &&
+              [true, false].map((liked) => (
+                <button
+                  className="tasteVote"
+                  key={String(liked)}
+                  aria-pressed={votes.some(
+                    (h) =>
+                      h.brand === brandId &&
+                      h.style === v.idea.style &&
+                      h.liked === liked,
+                  )}
+                  onClick={() => vote(v.idea, liked)}
+                >
+                  {liked ? "More like this" : "Less like this"}
+                </button>
+              ))}
           </article>
         ))}
       </div>

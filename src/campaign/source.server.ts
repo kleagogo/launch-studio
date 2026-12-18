@@ -33,7 +33,14 @@ export function repoName(raw: string) {
     throw Error("Use github.com/owner/repository or owner/repository.");
   return slug;
 }
-async function read(url: string, redirects = 2): Promise<string> {
+async function read(url: string) {
+  return (await readBytes(url)).toString("utf8");
+}
+async function readBytes(
+  url: string,
+  redirects = 2,
+  picture = false,
+): Promise<Buffer> {
   const u = publicUrl(url);
   const addresses = await lookup(u.hostname, { all: true, family: 4 });
   if (!addresses.length || !addresses.every((a) => publicIP(a.address)))
@@ -61,9 +68,18 @@ async function read(url: string, redirects = 2): Promise<string> {
       r.headers.has("location")
     ) {
       await r.body?.cancel();
-      return read(new URL(r.headers.get("location")!, u).href, redirects - 1);
+      return readBytes(
+        new URL(r.headers.get("location")!, u).href,
+        redirects - 1,
+        picture,
+      );
     }
     if (!r.ok || !r.body) throw Error("Source unavailable");
+    if (
+      picture &&
+      !/^image\/(jpeg|webp|png|avif)/i.test(r.headers.get("content-type") || "")
+    )
+      throw Error("Not site artwork");
     const chunks: Buffer[] = [];
     let total = 0;
     for await (const part of r.body) {
@@ -71,7 +87,7 @@ async function read(url: string, redirects = 2): Promise<string> {
       if (total > 2_500_000) throw Error("Source too large");
       chunks.push(Buffer.from(part));
     }
-    return Buffer.concat(chunks).toString("utf8");
+    return Buffer.concat(chunks);
   } finally {
     await dispatcher.destroy();
   }
@@ -85,6 +101,7 @@ type SiteEvidence = {
   video: boolean;
   fonts?: string[];
   images?: string[];
+  evidence?: string;
   hero?: string;
 };
 const unique = (strings: string[]) => [...new Set(strings.filter(Boolean))];
@@ -321,4 +338,33 @@ export async function inspect(site: string, repo: string) {
         : []),
     ],
   };
+}
+
+// Optional, co-origin site evidence. The same address and size limits apply as to HTML.
+export async function sitePicture(site: string, images: string[]) {
+  const origin = publicUrl(site).origin;
+  const candidates = images
+    .filter((url) => new URL(url).origin === origin)
+    .slice(0, 3);
+  if (!candidates.length) return;
+  const { default: sharp } = await import("sharp");
+  const pics = await Promise.allSettled(
+    candidates.map(async (url) => {
+      const bytes = await readBytes(url, 0, true);
+      const im = sharp(bytes, { limitInputPixels: 10000000 });
+      const info = await im.metadata();
+      if (Math.min(info.width, info.height) < 180) throw Error();
+      return (
+        "data:image/jpeg;base64," +
+        (
+          await im
+            .resize(900, 760, { fit: "inside", withoutEnlargement: true })
+            .flatten({ background: "white" })
+            .jpeg({ quality: 85 })
+            .toBuffer()
+        ).toString("base64")
+      );
+    }),
+  );
+  return pics.find((v) => v.status === "fulfilled")?.value;
 }

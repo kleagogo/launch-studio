@@ -1,15 +1,20 @@
-# Campaign workflow
+# Website to three brand directions
 
-Start at the root. Solo and established projects can each be early-stage or live. Choose a goal, review extracted text and proposed copy, and correct the brief. The browser edition uses Jina Reader for public page URLs when enabled. Pitho and 10X.ing have saved readings. Local server imports read websites directly. Public repository requests go to GitHub. Avoid private information on shared previews.
+Run `npm run vision` and enter the key at the hidden prompt. The API key lives in the server process. Open http://127.0.0.1:4188 and submit one public website. If the server is already running on your Mac, pull code updates in a second terminal and reload the page. A static preview shows only local studies.
 
-Keep individual elements or choose free exploration. Supply a color reference to sample a palette locally without saving its pixels. Direction rankings reflect local votes for layout, type, color pairing and pace. Notes are not model training. The renderer combines authored composition families and category-specific graphics. It can repeat, especially for unfamiliar products.
+The importer reads public copy, colors, fonts and up to three candidate images on the same origin. It uses the first qualifying image, if present, as site evidence. It does not sign in, play videos or assume an image is a screenshot. The brief, selected imagery, browser preferences and generated examples go to OpenAI. Submit only material you can share.
 
-Choose a direction for the current project to make three graphics each for Instagram, X, LinkedIn and the Product Hunt gallery. Export the graphics and captions together. Launch copy includes a separate thumbnail, listing, maker comment, email, changelog and checklist. Record the film separately. Keep the tab visible and check captured content before sharing.
+## What happens in one run
 
-Hosted campaigns stay in memory until reload. Local projects use browser storage subject to quota. No background reporting runs. See the manual vision trial below.
+1. A strategist assesses audience, maturity, the customer problem and alternatives from the supplied information. Competitor judgments are hypotheses unless supported by the source.
+2. A visual researcher studies up to six available reference thumbnails and proposes twelve routes. The selector scores 220 triples for relevance and difference. Matching motives, visual media, subjects or promises disqualify a pair.
+3. A director develops three identities. Each image request asks for a square of four coordinated scenes. The browser cuts the sheet into four pictures. Off-center cuts can leave seams. Typography and copy are drawn separately. Expand each identity to see its visual reference when available, voice, hierarchy, motion notes, social applications and critique.
+4. A critic sees three rows of three rendered applications. A score below 85, repeated imagery or duplicate image data triggers one revision round using new references. Each replacement must improve the score or resolve repetition and preserve the other directions. Remaining issues are shown. Votes stay in this browser (40 most recent) and up to four examples inform later runs.
 
-Run node --test scripts/{projects,campaign,studio}.test.mjs to test parsing, stage-aware copy and direction diversity.
+## Spending and recovery
 
-## Website to three directions
+A clean run makes seven billable model requests. A revision round adds at most six. Catalog lookups do not generate images. Manual retries can add charges. Completed steps are cached while the page is open. Refreshing discards them.
 
-Run npm run vision and enter your key at the hidden prompt. Open http://127.0.0.1:4188 and submit one public website. Local generation uses up to 13 paid API calls per submission, including three initial images and up to three replacement images. One revision round uses fresh references and a second critique. Browser preferences retain up to 40 votes and send up to four style examples with the brief. The loopback server requires same-origin browser requests. The static preview shows local studies only. The campaign interface is hidden. The request allowance is 25 calls per checkout, including failed requests.
+The original 25-request allowance counts failed attempts. When fewer than 13 remain on a local checkout, the form offers **Start paid run** with a separate 13-request maximum valid for one hour. This requires an explicit submission and does not reset or spend the remaining trial allowance. The local option requires a same-origin request to the loopback server and is unavailable for database-backed deployments. These limits count requests, not dollars. OpenAI billing is separate.
+
+Run `node --test scripts/{projects,campaign,studio,vision,territories}.test.mjs` to check imports, ranking, provider contracts, revision rules and preferences.

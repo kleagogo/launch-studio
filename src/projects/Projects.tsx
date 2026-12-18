@@ -88,10 +88,14 @@ function read(file: File) {
   });
 }
 function Import({
+  ready,
+  extended,
   add,
   stage,
 }: {
-  add: (p: Project) => void;
+  add: (p: Project) => Promise<void>;
+  ready: boolean;
+  extended: boolean;
   stage: "solo" | "company";
 }) {
   const [message, set] = useState("");
@@ -110,6 +114,7 @@ function Import({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             site,
+            brandMedia: true,
             repo,
             reader: field("reader") === "on",
           }),
@@ -206,7 +211,7 @@ function Import({
                 : "")
             : "",
           data?.site?.fonts?.join(", "),
-          ...copy.slice(0, 5),
+          ...copy.slice(0, 16),
           data?.site?.description,
           data?.repo?.summary,
           ...(data?.repo?.changes.map((c) => c.title) || []),
@@ -252,9 +257,11 @@ function Import({
         .filter((f) => f.size)
         .slice(0, 3);
       item.screens = await Promise.all(files.map(read));
+      if (data?.site?.evidence) item.screens.push(data.site.evidence);
       const logo = form.get("logo") as File;
       if (logo.size) item.logo = await read(logo);
-      add(item);
+      await add(item);
+      set("");
     } catch {
       set("Could not read this website. Check the URL and try again.");
     }
@@ -294,8 +301,11 @@ function Import({
           inputMode="url"
           required
         />
-        <button type="submit" disabled={message === "Reading sources…"}>
-          Show 3 directions →
+        <button
+          type="submit"
+          disabled={!ready || message === "Reading sources…"}
+        >
+          {extended ? "Start paid run →" : "Show 3 directions →"}
         </button>
       </div>
       <small role="status">{message}</small>
@@ -714,15 +724,37 @@ const labels: Record<string, string> = {
 };
 export default function Projects() {
   const [brief, set] = useState<Project>(),
-    [paid, enable] = useState(false);
+    [paid, enable] = useState(false),
+    [extended, extend] = useState(false),
+    [grant, assign] = useState<string>(),
+    [ready, readyState] = useState(false);
   const feed: Feed = { checked: [], list: [] };
   useEffect(() => {
-    if ((window as any).offlineScan) return;
-    fetch("/api/vision", { cache: "no-store" })
+    if (brief) return;
+    if ((window as any).offlineScan) {
+      readyState(true);
+      return;
+    }
+    fetch("/api/vision", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(6000),
+    })
       .then((r) => r.json())
-      .then((v) => enable(!!v.available && !!v.local))
-      .catch(() => {});
-  }, []);
+      .then((v) => {
+        enable(!!v.available && !!v.local);
+        extend(
+          !!v.available &&
+            !!v.local &&
+            typeof v.remaining === "number" &&
+            v.remaining < 13,
+        );
+      })
+      .catch(() => {
+        enable(false);
+        extend(false);
+      })
+      .finally(() => readyState(true));
+  }, [brief]);
   const pins = { brand: true, logo: true, screens: true };
   const study = brief && runResearch(brief, feed, 0);
   const ideas =
@@ -740,12 +772,47 @@ export default function Projects() {
       {!brief ? (
         <section>
           <h1>Find your brand direction</h1>
-          <Import stage="company" add={set} />
-          {paid && <small>Uses up to 13 paid OpenAI requests.</small>}
+          <Import
+            ready={ready}
+            stage="company"
+            extended={extended}
+            add={async (value) => {
+              let id: string | undefined;
+              if (extended) {
+                const res = await fetch("/api/vision", {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "X-Studio-Action": "directions",
+                  },
+                  body: JSON.stringify({ task: "startPaidRun" }),
+                });
+                if (!res.ok) throw Error();
+                id = (await res.json()).id;
+              }
+              assign(id);
+              set(value);
+            }}
+          />
+          {ready && paid && (
+            <small>
+              {extended
+                ? "Your trial has fewer than 13 requests left. This button authorizes one new run outside that limit. "
+                : ""}
+              Up to 13 paid OpenAI requests per run, including revisions. Public
+              site copy and selected images are shared with OpenAI.
+            </small>
+          )}
         </section>
       ) : (
         <div className="simpleResults">
-          <button className="backSite" onClick={() => set(undefined)}>
+          <button
+            className="backSite"
+            onClick={() => {
+              readyState(false);
+              set(undefined);
+            }}
+          >
             ← New website
           </button>
           <h1>{brief.brand}</h1>
@@ -753,12 +820,11 @@ export default function Projects() {
             <Agency
               brief={brief}
               ideas={ideas}
-              locked={pins}
+              grant={grant}
               refs={[
                 ...ideas.map((v) => study!.routes[v.route].references[0].url),
                 ...study!.shortlist.filter((v) => v.visual).map((v) => v.url),
               ]}
-              finish={() => {}}
             />
           ) : (
             <>

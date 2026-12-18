@@ -1052,3 +1052,14 @@
 @media(max-width:680px){.urlOnly>div{flex-direction:column}.threeCards{grid-template-columns:1fr}.simpleStudio>section{margin-top:19vh}}
 .tasteVote{margin:12px 6px 0 0;padding:9px 13px;border:1px solid #cccac1;background:transparent;color:inherit;border-radius:20px;cursor:pointer}
 .tasteVote[aria-pressed=true]{background:#20261d;color:white}
+.visualStrip,.toneStrip{display:flex;gap:4px;margin:12px 0}
+.threeCards .visualStrip img{min-width:0;flex:1;border-radius:4px}
+.toneStrip span{flex:1;padding:13px 5px;text-align:center;font:12px monospace;border-radius:4px}
+.threeCards article>strong{font-weight:550;line-height:1.35}
+.identityDetails{border-block:1px solid #2222;margin:16px 0 4px;padding-block:16px}
+.identityDetails summary{cursor:pointer;font-weight:550}
+.identityDetails h4{font:12px monospace;text-transform:uppercase;letter-spacing:.08em;margin:28px 0 12px}
+.identityDetails img{margin-block:12px}
+.identityDetails a{color:inherit;text-decoration:underline}
+.identityDetails a img{max-height:210px;object-fit:contain;object-position:left}
+@media(prefers-reduced-motion:no-preference){.threeCards .visualStrip img{animation:studioReveal .32s ease-out both}.visualStrip img:nth-child(2){animation-delay:60ms}.visualStrip img:nth-child(3){animation-delay:120ms}.visualStrip img:nth-child(4){animation-delay:180ms}}
