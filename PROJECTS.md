@@ -12,4 +12,4 @@ Run node --test scripts/{projects,campaign,studio}.test.mjs to test parsing, sta
 
 ## Website to three directions
 
-Run npm run vision and enter your key at the hidden prompt. Open http://127.0.0.1:4188 and submit one public website. Local generation uses up to seven paid API calls per submission, including three image generations. The loopback server requires same-origin browser requests. The static preview shows local studies only. The campaign interface is hidden. The request allowance is 25 calls per checkout, including failed requests.
+Run npm run vision and enter your key at the hidden prompt. Open http://127.0.0.1:4188 and submit one public website. Local generation uses up to 13 paid API calls per submission, including three initial images and up to three replacement images. One revision round uses fresh references and a second critique. Browser preferences retain up to 40 votes and send up to four style examples with the brief. The loopback server requires same-origin browser requests. The static preview shows local studies only. The campaign interface is hidden. The request allowance is 25 calls per checkout, including failed requests.

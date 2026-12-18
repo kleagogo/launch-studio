@@ -1050,3 +1050,5 @@
 .threeCards h2{font-size:26px;letter-spacing:-.04em;margin:18px 0 6px}
 .threeCards p{line-height:1.5;color:#50534b}
 @media(max-width:680px){.urlOnly>div{flex-direction:column}.threeCards{grid-template-columns:1fr}.simpleStudio>section{margin-top:19vh}}
+.tasteVote{margin:12px 6px 0 0;padding:9px 13px;border:1px solid #cccac1;background:transparent;color:inherit;border-radius:20px;cursor:pointer}
+.tasteVote[aria-pressed=true]{background:#20261d;color:white}

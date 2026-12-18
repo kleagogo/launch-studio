@@ -1,3 +1,4 @@
+import { remember, taste, weak, improve, type Vote } from "./feedback";
 import { useEffect, useRef, useState } from "react";
 import { media, type Project } from "./director";
 import { render } from "./art";
@@ -42,6 +43,21 @@ export function Agency({
     [cards, set] = useState<Card[]>([]),
     [analysis, describe] = useState(""),
     [sources, cite] = useState<string[]>([]);
+  const [history, saveVotes] = useState<Vote[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem("studio-votes-v1") || "[]");
+    } catch {
+      return [];
+    }
+  });
+  const brandId = brief.url || brief.brand;
+  function vote(idea: Concept, liked: boolean) {
+    const next = remember(history, brandId, idea, liked);
+    saveVotes(next);
+    try {
+      localStorage.setItem("studio-votes-v1", JSON.stringify(next));
+    } catch {}
+  }
   const completed = useRef(new Map<string, string>());
   const cache = useRef(new Map<string, string>());
   const control = useRef<AbortController | null>(null);
@@ -62,10 +78,16 @@ export function Agency({
       if (controller.signal.aborted) return;
       const initial = sheet(list);
       const { brand, feature, result, audience, problem } = brief;
-      async function call(task: string, notes: string, image = initial) {
-        const checkpoint = ["strategy", "research", "direction"].includes(task);
-        if (checkpoint && completed.current.has(task))
-          return JSON.parse(completed.current.get(task)!);
+      async function call(
+        task: string,
+        notes: string,
+        image = initial,
+        pass = 0,
+      ) {
+        const checkpoint = task !== "illustrate" && task !== "production";
+        const id = task + pass;
+        if (checkpoint && completed.current.has(id))
+          return JSON.parse(completed.current.get(id)!);
         const res = await fetch("/api/vision", {
           method: "POST",
           signal: controller.signal,
@@ -83,22 +105,28 @@ export function Agency({
             problem,
             image,
             notes: notes.slice(0, 2500),
-            references: task === "research" ? refs : [],
+            references:
+              task === "research"
+                ? [...new Set(refs)].slice(pass * 3, pass * 3 + 3)
+                : [],
           }),
         });
         const data = await res.json();
         if (!res.ok) throw Error(data.error || "Request failed");
-        if (checkpoint) completed.current.set(task, JSON.stringify(data));
+        if (checkpoint) completed.current.set(id, JSON.stringify(data));
         return data;
       }
-      async function verdict(cs: HTMLCanvasElement[]) {
+      async function verdict(cs: HTMLCanvasElement[], pass = 0) {
         const { reviews } = await call(
           "verdict",
           "Score " + cs.length + " panels in row order.",
           sheet(cs),
+          pass,
         );
-        if (reviews.length !== cs.length)
+        if (reviews.length !== cs.length) {
+          completed.current.delete("verdict" + pass);
           throw Error("Review panel count mismatch.");
+        }
         return reviews as Review[];
       }
       async function paint(p: Project, idea: Concept, scene: string, fix = "") {
@@ -143,8 +171,10 @@ export function Agency({
           "direction",
           JSON.stringify([
             worlds,
+            { preferences: taste(history, brandId) },
             strategy.positioning,
             strategy.keep,
+            research.avoid?.slice(0, 180),
             research.observations,
             research.borrow,
           ]),
@@ -187,7 +217,7 @@ export function Agency({
             project: p,
             idea,
             preview: cover.toDataURL("image/jpeg", 0.88),
-            review: { score: 0, fix: "Pending review" },
+            review: { score: 0, repetitive: false, fix: "Pending review" },
           });
         }
         for (let i = 0; i < samples.length; i++) {
@@ -210,8 +240,99 @@ export function Agency({
         }
         say("Comparing the three rendered concepts…");
         const reviews = await verdict(covers);
+        const art = samples.map((v) => v.project.generated![0]);
+        const rejected = weak(reviews, art);
+        if (rejected.length) {
+          say(
+            "Checking different references for " +
+              rejected.length +
+              " weak or repeated concepts…",
+          );
+          const contact = sheet(covers);
+          const critique = rejected.map((i) => ({
+            slot: i + 1,
+            reason: reviews[i].fix.slice(0, 220),
+            avoid: plans[i].scene.slice(0, 120),
+          }));
+          const other = await call(
+            "research",
+            JSON.stringify({ critique, positioning: strategy.positioning }),
+            contact,
+            1,
+          );
+          const { ideas: alternatives } = await call(
+            "direction",
+            JSON.stringify({
+              revision: critique,
+              adopt: other.borrow,
+              avoid: other.avoid.slice(0, 190),
+              preferences: taste(history, brandId),
+            }),
+            contact,
+            1,
+          );
+          const trial = samples.slice(),
+            renders = covers.slice();
+          for (const i of rejected) {
+            say(
+              "Reworking direction " +
+                (i + 1) +
+                " with a different visual idea…",
+            );
+            const idea: Concept = {
+              ...alternatives[i],
+              layout: samples[i].idea.layout,
+            };
+            const p = {
+              ...samples[i].project,
+              ground: idea.ground,
+              accent: idea.accent,
+              typeface: idea.typeface,
+              direction: idea.name,
+              rationale: idea.reason,
+              method: idea.style,
+              headlines: [idea.headline],
+              posts: [{ ...idea, caption: "" }],
+            };
+            p.generated = [
+              await paint(
+                p,
+                idea,
+                idea.scene,
+                "Replacement for slot " + (i + 1) + ". " + reviews[i].fix,
+              ),
+            ];
+            [renders[i]] = await draw(p, 1);
+            trial[i] = {
+              ...samples[i],
+              idea,
+              project: p,
+              preview: renders[i].toDataURL("image/jpeg", 0.88),
+            };
+          }
+          say("Comparing the revised artwork with the first set…");
+          const scores = await verdict(renders, 1);
+          for (const i of rejected) {
+            const candidate = trial[i].project.generated![0];
+            if (
+              !art.includes(candidate) &&
+              improve(reviews[i], scores[i], art.indexOf(art[i]) !== i)
+            ) {
+              samples[i] = trial[i];
+              reviews[i] = scores[i];
+              art[i] = candidate;
+            }
+          }
+        }
         set(samples.map((v, i) => ({ ...v, review: reviews[i] })));
-        say("");
+        const remaining = weak(reviews, art);
+        say(
+          remaining.length
+            ? "After one revision round, direction " +
+                remaining.map((i) => i + 1).join(", ") +
+                " still needs work."
+            : "",
+        );
       } else {
         const { project, idea } = chosen;
         say("Writing channel-specific stories and planning each scene…");
@@ -279,7 +400,7 @@ export function Agency({
   return (
     <section>
       <p role="status">{status}</p>
-      {!busy && status && (
+      {!busy && status && !status.startsWith("After one") && (
         <button className="backSite" onClick={() => void run()}>
           Resume from failed step
         </button>
@@ -290,6 +411,29 @@ export function Agency({
             <img src={v.preview} alt={v.idea.headline} />
             <h2>{v.idea.name}</h2>
             <p>{v.idea.reason}</p>
+            {!busy && v.review.fix !== "Pending review" && (
+              <>
+                <details>
+                  <summary>Critique · {v.review.score}/100</summary>
+                  <p>{v.review.fix}</p>
+                </details>
+                {[true, false].map((liked) => (
+                  <button
+                    className="tasteVote"
+                    key={String(liked)}
+                    aria-pressed={history.some(
+                      (h) =>
+                        h.brand === brandId &&
+                        h.style === v.idea.style &&
+                        h.liked === liked,
+                    )}
+                    onClick={() => vote(v.idea, liked)}
+                  >
+                    {liked ? "More like this" : "Less like this"}
+                  </button>
+                ))}
+              </>
+            )}
           </article>
         ))}
       </div>

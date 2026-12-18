@@ -150,3 +150,23 @@ test("campaign strategy and paid illustration use separate bounded endpoints", a
     "https://api.openai.com/v1/images/generations",
   ]);
 });
+
+import { weak, improve, remember, taste } from "../src/projects/feedback.ts";
+test("review rejects duplicates, flags weak scores and preserves stronger originals", () => {
+  const a = { score: 94, repetitive: false },
+    b = { score: 75, repetitive: false },
+    c = { score: 95, repetitive: true };
+  assert.deepEqual(weak([a, b, a, c], ["a", "b", "a", "c"]), [1, 2, 3]);
+  assert.equal(improve(b, a, false), true);
+  assert.equal(improve(a, b, false), false);
+  assert.equal(improve(b, c, false), false);
+});
+test("votes can be reversed and prioritize the current brand", () => {
+  const idea = { style: "print", typeface: "Georgia", layout: "split" };
+  let h = remember([], "one", idea, true);
+  h = remember(h, "one", idea, false);
+  h = remember(h, "two", idea, true);
+  assert.equal(h.length, 2);
+  assert.equal(taste(h, "one")[0][1], "avoid");
+  assert.equal(remember(h, "one", idea, false).length, 1);
+});

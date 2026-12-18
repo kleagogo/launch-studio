@@ -122,7 +122,9 @@ function Import({
           !text &&
           !(form.get("page") as File).size
         ) {
-          set(data.errors.join(" ") || "Check the website address and try again.");
+          set(
+            data.errors.join(" ") || "Check the website address and try again.",
+          );
           return;
         }
       }
@@ -739,7 +741,7 @@ export default function Projects() {
         <section>
           <h1>Find your brand direction</h1>
           <Import stage="company" add={set} />
-          {paid && <small>Uses up to 7 paid OpenAI requests.</small>}
+          {paid && <small>Uses up to 13 paid OpenAI requests.</small>}
         </section>
       ) : (
         <div className="simpleResults">
@@ -752,7 +754,10 @@ export default function Projects() {
               brief={brief}
               ideas={ideas}
               locked={pins}
-              refs={ideas.map((v) => study!.routes[v.route].references[0].url)}
+              refs={[
+                ...ideas.map((v) => study!.routes[v.route].references[0].url),
+                ...study!.shortlist.filter((v) => v.visual).map((v) => v.url),
+              ]}
               finish={() => {}}
             />
           ) : (
