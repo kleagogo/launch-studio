@@ -4,6 +4,9 @@ import { gsap } from "gsap";
 import type { Plan } from "../campaign/brief";
 import patterns from "./patterns.json";
 export type Project = Plan & {
+  generated?: string[];
+  posts?: import("./agents").Post[];
+  audit?: string;
   board?: Record<string, string>;
   reference?: string;
   focus?: string;
@@ -116,7 +119,12 @@ export async function media(p: Project) {
     }
   };
   const [logo, ...shots] = await Promise.all([p.logo, ...p.screens].map(load));
-  return { logo, shots: shots.filter((s): s is HTMLImageElement => !!s) };
+  const plates = await Promise.all((p.generated || []).map(load));
+  return {
+    logo,
+    plates,
+    shots: shots.filter((s): s is HTMLImageElement => !!s),
+  };
 }
 type Media = Awaited<ReturnType<typeof media>>;
 export function frame(

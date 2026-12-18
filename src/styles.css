@@ -1021,3 +1021,15 @@
   color: #37352e;
   font-size: 14px;
 }
+.agency {padding:clamp(16px,3vw,36px);background:#eff1de;border-radius:20px;margin-block:24px}
+.agency img {width:100%;border-radius:8px}
+.agency article {min-width:0}
+.agency input {max-width:100%}
+@media (prefers-reduced-motion:no-preference){
+.agency button{transition:transform 150ms cubic-bezier(.2,.8,.2,1)}
+.agency button:active{transform:scale(.97)}
+.agency article{animation:studioReveal 320ms cubic-bezier(.2,.8,.2,1) both}
+.agency article:nth-child(2){animation-delay:60ms}
+.agency article:nth-child(3){animation-delay:120ms}
+@keyframes studioReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+}

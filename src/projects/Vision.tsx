@@ -8,7 +8,7 @@ type Reply = {
   suggestion?: string;
   scores?: Record<string, number>;
 };
-function sheet(list: HTMLCanvasElement[]) {
+export function sheet(list: HTMLCanvasElement[]) {
   const c = document.createElement("canvas");
   c.width = 960;
   c.height = (280 * list.length) / 3;

@@ -49,6 +49,7 @@ export function render(
     canvas.height = h;
   }
   const c = canvas.getContext("2d")!;
+  if (p.posts && composePlate(c, p, m, i, f, t)) return;
   if (i > 0) {
     series(c, p, m, i, f, t);
     return;
@@ -1078,4 +1079,107 @@ export function render(
     }
   }
   c.restore();
+}
+
+// Keep typography, brand marks and product evidence outside generated pixels.
+function composePlate(
+  c: CanvasRenderingContext2D,
+  p: Project,
+  m: Material,
+  i: number,
+  f: number,
+  t: number,
+) {
+  const index = f * 3 + i,
+    post = p.posts?.[index],
+    proof = f === 3 && m.shots.length > 0;
+  const source = proof ? m.shots[i % m.shots.length] : m.plates?.[index];
+  if (!post || !source) return false;
+  const { width: w, height: h } = c.canvas,
+    wide = w > h,
+    s = Math.min(w, h),
+    pad = s * 0.066;
+  const fg = legible(p.ground),
+    accent = contrast(p.accent, p.ground) > 3 ? p.accent : fg;
+  const layout = proof ? "frame" : post.layout;
+  const progress = t < 0 ? 1 : 1 - Math.pow(1 - sat(t * 4), 4);
+  c.save();
+  c.fillStyle = p.ground;
+  c.fillRect(0, 0, w, h);
+  const bleed = layout === "bleed",
+    inset = layout === "frame" ? pad : 0;
+  const x = bleed ? 0 : wide ? w * 0.49 : inset,
+    y = bleed ? 0 : wide ? inset : h * 0.39;
+  const a = w - x - (bleed ? 0 : inset),
+    b = h - y - (bleed ? 0 : inset);
+  c.save();
+  c.beginPath();
+  c.roundRect(x, y, a, b, inset * 0.4);
+  c.clip();
+  const scale =
+    (proof ? Math.min : Math.max)(a / source.width, b / source.height) *
+    (proof ? 1 : 1 + 0.06 * (1 - progress));
+  const sw = source.width * scale,
+    sh = source.height * scale;
+  c.drawImage(source, x + (a - sw) / 2, y + (b - sh) / 2, sw, sh);
+  c.restore();
+  if (bleed) {
+    const fade = c.createLinearGradient(
+      0,
+      0,
+      wide ? w * 0.83 : 0,
+      wide ? 0 : h * 0.75,
+    );
+    fade.addColorStop(0, p.ground);
+    fade.addColorStop(0.52, p.ground + "e8");
+    fade.addColorStop(1, p.ground + "00");
+    c.fillStyle = fade;
+    c.fillRect(0, 0, w, h);
+  }
+  c.fillStyle = accent;
+  c.fillRect(pad, pad, s * 0.046, s * 0.009);
+  c.textBaseline = "top";
+  c.fillStyle = fg;
+  c.font = "600 " + s * 0.027 + "px Onest, sans-serif";
+  if (m.logo) {
+    const z = Math.min((w * 0.27) / m.logo.width, (s * 0.05) / m.logo.height);
+    c.drawImage(
+      m.logo,
+      pad,
+      pad + s * 0.023,
+      m.logo.width * z,
+      m.logo.height * z,
+    );
+  } else c.fillText(p.brand, pad, pad + s * 0.024, w * 0.39);
+  const limit = wide ? w * 0.41 : w - 2 * pad,
+    space = wide ? h * 0.61 : h * 0.215;
+  let size = s * 0.128,
+    lines: string[] = [];
+  do {
+    c.font = "600 " + size + 'px "' + (p.typeface || "Onest") + '", sans-serif';
+    lines = [""];
+    for (const word of post.headline.split(/\s+/)) {
+      const k = lines.length - 1,
+        trial = (lines[k] + " " + word).trim();
+      if (lines[k] && c.measureText(trial).width > limit) lines.push(word);
+      else lines[k] = trial;
+    }
+    if (
+      lines.length * size * 1.04 <= space &&
+      lines.every((l) => c.measureText(l).width <= limit)
+    )
+      break;
+    size *= 0.945;
+  } while (size > 10);
+  const top = wide ? (h - lines.length * size * 1.04) * 0.55 : h * 0.145;
+  lines.forEach((l, j) =>
+    c.fillText(
+      l,
+      pad,
+      top + j * size * 1.04 + s * 0.045 * (1 - progress),
+      limit,
+    ),
+  );
+  c.restore();
+  return true;
 }

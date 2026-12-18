@@ -1,3 +1,4 @@
+import { Agency } from "./Agency";
 import { Vision } from "./Vision";
 import {
   research as runResearch,
@@ -521,6 +522,7 @@ function Pack({
           )
           .join("\n\n"),
       );
+      if (p.audit) entries["critique.txt"] = strToU8(p.audit);
       entries["direction.txt"] = strToU8(
         [
           p.brand,
@@ -646,6 +648,12 @@ function Pack({
         p={p}
         refs={(p.sources || []).map((v) => v.split(" · ").pop()!)}
       />
+      {p.audit && (
+        <details>
+          <summary>Campaign critique</summary>
+          <p style={{ whiteSpace: "pre-wrap" }}>{p.audit}</p>
+        </details>
+      )}
       <div ref={gallery}>
         {formats.map((s, f) => (
           <div id={"channel" + f} key={s}>
@@ -1148,6 +1156,15 @@ export default function Projects() {
               </button>
             </div>
             <p>{p.feature}</p>
+            <Agency
+              key={round + refId}
+              brief={{ ...p, feedback }}
+              ideas={ideas}
+              locked={pins}
+              refs={ideas.map((v) => study.routes[v.route].references[0].url)}
+              finish={finish}
+            />
+            <h2>Local studies and references</h2>
             <SearchReport
               data={study}
               feed={feed}

@@ -339,6 +339,7 @@ const join = (parts: string[], separator: string) => {
     .join(separator);
 };
 export function caption(input: Project, i: number, f: number): string {
+  if (input.posts?.[f * 3 + i]) return input.posts[f * 3 + i].caption;
   const p: Brief = input;
   const title = p.headlines?.[i] || p.hook || p.brand;
   const solo = p.stage === "solo" || (!p.stage && p.kind === "idea");

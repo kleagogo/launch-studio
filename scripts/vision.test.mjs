@@ -98,3 +98,53 @@ test("review and directions use only the vision API and approved sources", async
   );
   assert.equal(calls, 2);
 });
+test("campaign strategy and paid illustration use separate bounded endpoints", async (t) => {
+  Object.assign(process.env, { DATABASE_URL: "mock", OPENAI_API_KEY: "fake" });
+  const bytes = await sharp({
+    create: { width: 200, height: 200, channels: 3, background: "blue" },
+  })
+    .jpeg()
+    .toBuffer();
+  const image = "data:image/jpeg;base64," + bytes.toString("base64");
+  const run = (task) =>
+    direct(
+      { brand: "Test", task, image, notes: "An original photo" },
+      async () => [{}],
+      new AbortController().signal,
+    );
+  const trace = [];
+  t.mock.method(globalThis, "fetch", async (url, params) => {
+    const body = JSON.parse(params.body);
+    trace.push(url);
+    if (body.model === "gpt-image-1.5") {
+      assert.equal(body.n, 1);
+      return Response.json({ data: [{ b64_json: bytes.toString("base64") }] });
+    }
+    const content = {
+      positioning: "test",
+      audience: "people",
+      maturity: "early",
+      keep: "proof",
+      risks: "none",
+    };
+    assert.equal(body.text.format.schema.additionalProperties, false);
+    return Response.json({
+      status: "completed",
+      output: [
+        {
+          type: "message",
+          content: [{ type: "output_text", text: JSON.stringify(content) }],
+        },
+      ],
+    });
+  });
+  assert.equal((await (await run("strategy")).json()).maturity, "early");
+  assert.match(
+    (await (await run("illustrate")).json()).art,
+    /^data:image\/jpeg/,
+  );
+  assert.deepEqual(trace, [
+    "https://api.openai.com/v1/responses",
+    "https://api.openai.com/v1/images/generations",
+  ]);
+});
